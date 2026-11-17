@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import styles from "./NumberKeypad.module.css";
 
@@ -20,15 +20,23 @@ const DIGITS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
  */
 export function NumberKeypad({ value, length, onChange, onSubmit }: NumberKeypadProps) {
   const complete = value.length === length;
+  // Which key flashes, plus a counter so the same key can flash again.
+  const [flash, setFlash] = useState<{ key: string; n: number } | null>(null);
+  const [nudges, setNudges] = useState(0);
+  const flashKey = (key: string) => setFlash((f) => ({ key, n: (f?.n ?? 0) + 1 }));
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.metaKey || e.ctrlKey || e.altKey) return;
       if (/^\d$/.test(e.key)) {
-        if (value.length < length) onChange(value + e.key);
+        if (value.length < length) {
+          onChange(value + e.key);
+          flashKey(e.key);
+        }
         e.preventDefault();
       } else if (e.key === "Backspace") {
         onChange(value.slice(0, -1));
+        if (value.length > 0) flashKey("del");
         e.preventDefault();
       } else if (e.key === "Enter" && complete) {
         onSubmit();
@@ -52,33 +60,47 @@ export function NumberKeypad({ value, length, onChange, onSubmit }: NumberKeypad
   }, [value, length, complete, onChange, onSubmit]);
 
   const press = (digit: string) => {
-    if (value.length < length) onChange(value + digit);
+    if (value.length < length) {
+      onChange(value + digit);
+      flashKey(digit);
+    }
   };
+
+  const keyClass = (key: string, ...extra: string[]) =>
+    [styles.key, ...extra, flash?.key === key ? (flash.n % 2 ? styles.flashA : styles.flashB) : ""].filter(Boolean).join(" ");
 
   return (
     <div className={styles.pad} role="group" aria-label="Number keypad">
       {DIGITS.map((d) => (
-        <button key={d} type="button" className={styles.key} onClick={() => press(d)} disabled={complete}>
+        <button key={d} type="button" className={keyClass(d)} onClick={() => press(d)} disabled={complete}>
           {d}
         </button>
       ))}
       <button
         type="button"
-        className={[styles.key, styles.delete].join(" ")}
-        onClick={() => onChange(value.slice(0, -1))}
+        className={keyClass("del", styles.delete)}
+        onClick={() => {
+          onChange(value.slice(0, -1));
+          flashKey("del");
+        }}
         disabled={value.length === 0}
         aria-label="Delete last number"
       >
         <Icon name="backspace" size={36} />
       </button>
-      <button type="button" className={styles.key} onClick={() => press("0")} disabled={complete}>
+      <button type="button" className={keyClass("0")} onClick={() => press("0")} disabled={complete}>
         0
       </button>
       <button
         type="button"
-        className={[styles.key, styles.ok, complete ? styles.ready : ""].join(" ")}
-        onClick={onSubmit}
-        disabled={!complete}
+        className={[
+          styles.key,
+          styles.ok,
+          complete ? styles.ready : styles.off,
+          nudges === 0 ? "" : nudges % 2 ? styles.nudgeA : styles.nudgeB,
+        ].join(" ")}
+        onClick={() => (complete ? onSubmit() : setNudges((n) => n + 1))}
+        aria-disabled={!complete || undefined}
         aria-label="Room code done"
       >
         <Icon name="check" size={40} />

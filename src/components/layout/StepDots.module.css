@@ -10,14 +10,14 @@
 .dot {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border: var(--outline-width) solid var(--color-dark-teal-20);
   border-radius: 50%;
   background: var(--color-white);
   color: var(--text-secondary);
   font-family: var(--font-heading);
-  font-size: 18px;
+  font-size: 22px;
   font-weight: 600;
   transition: background var(--motion-base), border-color var(--motion-base), transform var(--motion-base);
 }

@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
 import type { ComponentPropsWithoutRef } from "react";
 import { Icon } from "./Icon";
 import type { IconName } from "./iconPaths";
@@ -38,6 +41,7 @@ function Content({ icon, iconPosition, children }: Pick<CommonProps, "icon" | "i
 /** Primary / secondary / reward buttons (design system §7.1). Renders a link when `href` is given. */
 export function Button(props: ButtonAsButton | ButtonAsLink) {
   const { variant = "primary", size = "md", icon, iconPosition = "start", fullWidth = false, children } = props;
+  const [nudges, setNudges] = useState(0);
 
   if (props.href !== undefined) {
     return (
@@ -50,9 +54,25 @@ export function Button(props: ButtonAsButton | ButtonAsLink) {
   }
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { variant: _v, size: _s, icon: _i, iconPosition: _p, fullWidth: _f, className, type, ...rest } = props;
+  const { variant: _v, size: _s, icon: _i, iconPosition: _p, fullWidth: _f, className, type, disabled, onClick, ...rest } = props;
+  // A disabled button stays tappable so a child gets feedback ("not yet")
+  // instead of nothing happening; it never runs its action.
+  const nudge = nudges === 0 ? "" : nudges % 2 ? styles.nudgeA : styles.nudgeB;
   return (
-    <button type={type ?? "button"} className={classes(variant, size, fullWidth, className)} {...rest}>
+    <button
+      type={type ?? "button"}
+      className={classes(variant, size, fullWidth, [className, disabled ? styles.disabled : "", nudge].filter(Boolean).join(" "))}
+      aria-disabled={disabled || undefined}
+      onClick={(e) => {
+        if (disabled) {
+          e.preventDefault();
+          setNudges((n) => n + 1);
+          return;
+        }
+        onClick?.(e);
+      }}
+      {...rest}
+    >
       <Content icon={icon} iconPosition={iconPosition}>
         {children}
       </Content>

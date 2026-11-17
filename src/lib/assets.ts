@@ -5,13 +5,16 @@
  */
 
 export type CharacterImage = {
-  /** 512px-wide WebP, used for normal sizes. */
+  /** Smaller WebP (512px wide unless the original is smaller). */
   small: string;
-  /** 1024px-wide WebP, used on large screens and retina displays. */
+  /** Larger WebP (1024px wide, or the original width; never enlarged). */
   large: string;
-  /** Pixel size of the trimmed cut-out at 1024 width (for layout ratio). */
+  /** Pixel size of the large file (for layout ratio). */
   width: number;
   height: number;
+  /** Real widths of the two files, for srcset (default 512 / 1024). */
+  smallWidth?: number;
+  largeWidth?: number;
 };
 
 const character = (name: string, width: number, height: number): CharacterImage => ({
@@ -21,10 +24,35 @@ const character = (name: string, width: number, height: number): CharacterImage 
   height,
 });
 
+/**
+ * Digi, the digital squirrel (approved 2026-11-17; replaces the robot).
+ * Originals: project files "Digi Squirrel/". Cleaned copies: /assets/characters/digi/.
+ * The old robot files stay in /assets/characters/ but are no longer used.
+ */
+export type DigiPose = "standing" | "happy" | "excited" | "thinking";
+
+const digiPose = (pose: DigiPose, small: number, large: number, height: number, scale = 1) => ({
+  small: `/assets/characters/digi/digi-${pose}-${small}.webp`,
+  large: `/assets/characters/digi/digi-${pose}-${large}.webp`,
+  width: large,
+  height,
+  smallWidth: small,
+  largeWidth: large,
+  /** Size correction so Digi looks the same size in every pose (Excited has burst marks above). */
+  scale,
+});
+
 export const DIGI = {
   name: "Digi",
-  alt: "Digi, a friendly silver robot with glowing eyes and a blue backpack",
-  image: character("digi-standing", 1024, 1691),
+  alt: "Digi, a friendly orange squirrel with glowing headphones",
+  poses: {
+    standing: digiPose("standing", 512, 1024, 1277),
+    happy: digiPose("happy", 314, 523, 745),
+    excited: digiPose("excited", 296, 493, 763, 1.1),
+    thinking: digiPose("thinking", 268, 447, 665),
+  } satisfies Record<DigiPose, CharacterImage & { scale: number }>,
+  /** Square head-and-shoulders crop of the standing pose (dialogs, badges). */
+  headshot: { small: "/assets/characters/digi/digi-headshot-256.webp", large: "/assets/characters/digi/digi-headshot-512.webp" },
 };
 
 export type AvatarId = "explorer-a" | "explorer-b" | "explorer-c" | "explorer-d";

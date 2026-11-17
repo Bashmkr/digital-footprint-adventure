@@ -32,11 +32,6 @@
   transition: transform var(--motion-fast), box-shadow var(--motion-fast), background var(--motion-fast);
 }
 
-.button:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--highlight-top), 0 8px 0 var(--btn-edge), var(--shadow-soft);
-}
-
 .button:active {
   transform: translateY(4px);
   box-shadow: var(--highlight-top), 0 2px 0 var(--btn-edge);
@@ -46,13 +41,38 @@
   box-shadow: var(--highlight-top), 0 6px 0 var(--btn-edge), var(--focus-ring);
 }
 
-.button:disabled {
+.button:active {
+  filter: brightness(0.96);
+}
+
+/* Not ready yet: flat grey, no edge. Tapping it gives a small "not yet" shake. */
+.button:disabled,
+.disabled,
+.disabled:active {
   background: var(--state-disabled-bg);
   color: var(--state-disabled-text);
   border-color: var(--color-dark-teal-20);
   box-shadow: none;
   transform: none;
+  filter: none;
   cursor: not-allowed;
+}
+
+.nudgeA { animation: nudgeA 360ms ease-out; }
+.nudgeB { animation: nudgeB 360ms ease-out; }
+
+@keyframes nudgeA {
+  0%, 100% { translate: 0; }
+  25% { translate: -8px 0; }
+  50% { translate: 7px 0; }
+  75% { translate: -4px 0; }
+}
+
+@keyframes nudgeB {
+  0%, 100% { translate: 0; }
+  25% { translate: -8px 0; }
+  50% { translate: 7px 0; }
+  75% { translate: -4px 0; }
 }
 
 .secondary {
@@ -61,10 +81,6 @@
   --btn-border: var(--color-deep-teal);
   --btn-edge: var(--color-deep-teal-700);
   background: var(--color-white);
-}
-
-.secondary:hover:not(:disabled) {
-  background: var(--color-cyan-100);
 }
 
 .reward {
@@ -124,20 +140,6 @@
   pointer-events: none;
 }
 
-.xl:hover {
-  transform: translateY(-3px);
-  box-shadow:
-    var(--highlight-top),
-    0 11px 0 var(--btn-edge),
-    0 11px 0 4px var(--color-dark-teal),
-    0 0 0 12px rgb(2 213 118 / 0.25),
-    0 22px 44px rgb(2 213 118 / 0.45);
-}
-
-.xl:hover::before {
-  left: 120%;
-}
-
 .xl:active {
   transform: translateY(6px);
   box-shadow:
@@ -165,4 +167,30 @@
   background: var(--color-white);
   color: var(--color-coral);
   box-shadow: inset 0 -5px 0 var(--color-cyan-100);
+}
+
+/* Hover effects only for a mouse or trackpad, never needed on touch screens */
+@media (hover: hover) and (pointer: fine) {
+  .button:hover:not(:active):not(.disabled) {
+    transform: translateY(-2px);
+    box-shadow: var(--highlight-top), 0 8px 0 var(--btn-edge), var(--shadow-soft);
+  }
+
+  .secondary:hover:not(.disabled) {
+    background: var(--color-cyan-100);
+  }
+
+  .xl:hover:not(:active) {
+    transform: translateY(-3px);
+    box-shadow:
+      var(--highlight-top),
+      0 11px 0 var(--btn-edge),
+      0 11px 0 4px var(--color-dark-teal),
+      0 0 0 12px rgb(2 213 118 / 0.25),
+      0 22px 44px rgb(2 213 118 / 0.45);
+  }
+
+  .xl:hover::before {
+    left: 120%;
+  }
 }

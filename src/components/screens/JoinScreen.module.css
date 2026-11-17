@@ -34,36 +34,66 @@
   position: relative;
   width: calc(var(--h) * 0.95);
   height: var(--h);
+  transition: width var(--motion-base);
+}
+
+/* Each character stands on its own pad (same treatment as the Lobby) */
+.spot {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: var(--pad-w);
+  height: 100%;
+  transform: translateX(-50%);
 }
 
 .pad {
-  left: 50%;
+  left: 0;
   bottom: 0;
-  transform: translateX(-50%);
 }
 
 .digi {
   position: absolute;
   left: 50%;
+  width: max-content;
   bottom: calc(var(--h) * 0.06);
   height: calc(var(--h) * 0.92);
   transform: translateX(-50%);
-  filter: drop-shadow(0 12px 18px rgb(4 30 38 / 0.45));
+  filter: var(--character-filter);
 }
 
-/* Chosen explorer pops in next to Digi (step 3) */
+/* Step 3: Digi and the chosen explorer side by side, explorer at 88% of Digi */
+.duo {
+  --pad-w: calc(var(--h) * 0.5);
+  width: calc(var(--h) * 1.25);
+}
+
+.duo .spot {
+  left: 30%;
+}
+
+.duo .digi {
+  height: calc(var(--h) * 0.74);
+}
+
+.duo .previewSpot {
+  left: 75%;
+}
+
 .preview {
   position: absolute;
-  right: -18%;
-  bottom: calc(var(--h) * 0.04);
-  height: calc(var(--h) * 0.62);
+  left: 50%;
+  width: max-content;
+  bottom: calc(var(--h) * 0.06);
+  height: calc(var(--h) * 0.8);
+  translate: -50% 0;
   animation: popIn 400ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
 .previewImg {
   width: auto;
   height: 100%;
-  filter: drop-shadow(0 10px 14px rgb(4 30 38 / 0.45));
+  filter: var(--character-filter);
 }
 
 .card {
@@ -120,7 +150,7 @@
 }
 
 .hint {
-  font-size: 18px;
+  font-size: var(--font-size-body);
   font-weight: 800;
   color: var(--text-secondary);
 }
@@ -171,9 +201,17 @@
   background: var(--color-white);
   color: var(--color-deep-teal);
   font-family: var(--font-heading);
-  font-size: 18px;
+  font-size: var(--font-size-body);
   font-weight: 600;
   cursor: pointer;
+  box-shadow: 0 4px 0 var(--color-dark-teal-20);
+  transition: transform var(--motion-fast), box-shadow var(--motion-fast);
+}
+
+.changeRoom:active {
+  transform: translateY(3px);
+  box-shadow: none;
+  background: var(--color-cyan-100);
 }
 
 .avatars {
@@ -188,6 +226,10 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(12px, 1.6vw, 24px);
   padding: var(--space-3) var(--space-3) 0;
+}
+
+.avatarGrid:has(.selected) > :not([class*="selected"]) {
+  opacity: 0.8;
 }
 
 .avatarGrid > * {

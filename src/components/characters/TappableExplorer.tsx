@@ -10,6 +10,8 @@ type TappableExplorerProps = {
   avatar: Avatar;
   /** Drop onto the pad when it first appears (lobby entrance). */
   enter?: boolean;
+  /** Called on each tap (e.g. Digi says something nice). */
+  onTap?: () => void;
   className?: string;
   sizes?: string;
 };
@@ -23,13 +25,16 @@ const SPARKS = [
 ];
 
 /** The child's chosen explorer: taps make it hop with a small sparkle burst. */
-export function TappableExplorer({ avatar, enter = false, className, sizes }: TappableExplorerProps) {
+export function TappableExplorer({ avatar, enter = false, onTap, className, sizes }: TappableExplorerProps) {
   const [taps, setTaps] = useState(0);
   return (
     <button
       type="button"
       className={[styles.explorer, className ?? ""].join(" ")}
-      onClick={() => setTaps((n) => n + 1)}
+      onClick={() => {
+        setTaps((n) => n + 1);
+        onTap?.();
+      }}
       aria-label="Tap your explorer"
     >
       <span key={taps} className={[styles.body, taps > 0 ? styles.hop : enter ? styles.enter : ""].join(" ")}>

@@ -17,7 +17,7 @@ export function StarCounter({ found = 0, total = 4 }: StarCounterProps) {
         <span className={styles.label}>Cyber Stars</span>
         <span className={styles.slots}>
           {Array.from({ length: total }, (_, i) => (
-            <CyberStar key={i} size={22} state={i < found ? "found" : "empty"} />
+            <CyberStar key={i} size={26} state={i < found ? "found" : "empty"} />
           ))}
         </span>
       </span>

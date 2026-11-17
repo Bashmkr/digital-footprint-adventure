@@ -20,7 +20,9 @@ Speaker buttons and the sound on/off toggle appear by themselves once at least o
 | explorer | 06-explorer.mp3 | Pick your explorer! |
 | wrongLink | 07-wrong-link.mp3 | Let's type the room code together. |
 | lobbyIn | 08-lobby-in.mp3 | Yay! You're in! Your teacher will start soon. |
-| tapHello | 09-tap-hello.mp3 | Beep boop! Hello, explorer! |
+| tapHello | 09-tap-hello.mp3 | Hi there, explorer! |
 | tapHappy | 10-tap-happy.mp3 | I'm so happy you're here! |
 | tapReady | 11-tap-ready.mp3 | Ready for an adventure? |
 | starTap | 12-star-tap.mp3 | We'll find the stars together! |
+| tapWonder | 13-tap-wonder.mp3 | Hmm... where could the stars be? |
+| explorerTap | 14-explorer-tap.mp3 | What a great explorer! |

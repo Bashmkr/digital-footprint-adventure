@@ -68,7 +68,7 @@
   --font-size-button-sm: clamp(20px, 17.71px + 0.223vw, 22px);
   --font-size-player-name: clamp(22px, 17.43px + 0.446vw, 26px);
   --font-size-score: clamp(36px, 22.29px + 1.339vw, 48px);
-  --font-size-caption: 18px;
+  --font-size-caption: 20px; /* smallest student-facing text */
 
   /* §6.1 Spacing */
   --space-1: 4px;
@@ -103,6 +103,9 @@
   --motion-fast: 120ms ease-out;
   --motion-base: 220ms ease-out;
   --motion-feedback: 400ms ease-out;
+
+  /* §9.4 Characters: thin white rim + soft ground shadow, the same for Digi and every explorer */
+  --character-filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 12px 14px rgb(4 30 38 / 0.45));
 
   /* Focus ring: 4px cyan with a 2px white gap */
   --focus-ring: 0 0 0 2px var(--color-white), 0 0 0 6px var(--color-cyan);

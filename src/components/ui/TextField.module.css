@@ -61,7 +61,7 @@
 }
 
 .hint {
-  font-size: 18px;
+  font-size: var(--font-size-body);
   font-weight: 700;
   color: var(--text-secondary);
 }

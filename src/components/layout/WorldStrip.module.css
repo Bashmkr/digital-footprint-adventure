@@ -121,30 +121,13 @@
   background: var(--color-white);
   color: var(--color-dark-teal);
   font-family: var(--font-heading);
-  font-size: clamp(16px, 0.55vw + 11px, 24px);
+  font-size: clamp(20px, 0.4vw + 15px, 26px);
   font-weight: 600;
   line-height: 1.15;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   box-shadow: 0 5px 0 var(--accent), 0 5px 0 3px var(--color-dark-teal);
-}
-
-.ready:hover {
-  transform: translateY(-6px);
-}
-
-.ready:hover .art {
-  transform: scale(1.06);
-}
-
-.ready:hover .frame {
-  box-shadow:
-    0 0 0 3px var(--color-dark-teal),
-    0 0 0 7px var(--accent),
-    0 0 0 10px var(--color-dark-teal),
-    0 0 36px 12px color-mix(in srgb, var(--accent) 45%, transparent),
-    0 24px 40px rgb(0 0 0 / 0.3);
 }
 
 /* Ready: "Start here" ribbon and a gentle glow */
@@ -171,7 +154,7 @@
   background: var(--color-bright-green);
   color: var(--color-dark-teal);
   font-family: var(--font-heading);
-  font-size: clamp(15px, 0.4vw + 11px, 20px);
+  font-size: 20px;
   font-weight: 600;
   line-height: 1.1;
   white-space: nowrap;
@@ -239,6 +222,18 @@
   65% { transform: translateX(4px); }
 }
 
+@media (max-height: 820px) and (min-width: 900px) and (orientation: landscape) {
+  .frame {
+    aspect-ratio: 2.3 / 1;
+  }
+}
+
+@media (max-height: 720px) and (min-width: 900px) and (orientation: landscape) {
+  .frame {
+    aspect-ratio: 2.9 / 1;
+  }
+}
+
 @media (max-width: 899px) {
   .strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -246,5 +241,25 @@
   }
   .frame {
     aspect-ratio: 2.4 / 1;
+  }
+}
+
+/* Hover effects only for a mouse or trackpad, never needed on touch screens */
+@media (hover: hover) and (pointer: fine) {
+  .ready:hover {
+    transform: translateY(-6px);
+  }
+
+  .ready:hover .art {
+    transform: scale(1.06);
+  }
+
+  .ready:hover .frame {
+    box-shadow:
+      0 0 0 3px var(--color-dark-teal),
+      0 0 0 7px var(--accent),
+      0 0 0 10px var(--color-dark-teal),
+      0 0 36px 12px color-mix(in srgb, var(--accent) 45%, transparent),
+      0 24px 40px rgb(0 0 0 / 0.3);
   }
 }

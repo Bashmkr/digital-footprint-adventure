@@ -17,7 +17,7 @@ import { Icon } from "@/components/ui/Icon";
 import { SoundToggle } from "@/components/ui/SoundToggle";
 import { TextField } from "@/components/ui/TextField";
 import { AVATARS, getAvatar, type AvatarId } from "@/lib/assets";
-import type { DigiLineId } from "@/lib/digiLines";
+import { DIGI_LINES, type DigiLineId } from "@/lib/digiLines";
 import { usePlayer } from "@/lib/player";
 import { ROOM_PARAM, readRoomParam } from "@/lib/roomLink";
 import {
@@ -118,12 +118,17 @@ export function JoinScreen() {
       <div className={styles.layout}>
         <aside className={styles.guide}>
           <SpeechBubble line={digiLine} tail="bottom" speaker="Digi" className={styles.bubble} />
-          <div className={styles.stage}>
-            <HoverPad className={styles.pad} />
-            <Digi className={styles.digi} priority sizes="(max-width: 900px) 25vw, 18vw" />
+          <div className={[styles.stage, step === 2 && chosen ? styles.duo : ""].join(" ")}>
+            <span className={styles.spot}>
+              <HoverPad className={styles.pad} />
+              <Digi className={styles.digi} priority mood={DIGI_LINES[digiLine].mood} sizes="(max-width: 900px) 25vw, 18vw" />
+            </span>
             {step === 2 && chosen && (
-              <span key={chosen.id} className={styles.preview}>
-                <CharacterImage image={chosen.image} alt="" className={styles.previewImg} sizes="15vw" />
+              <span className={[styles.spot, styles.previewSpot].join(" ")}>
+                <HoverPad className={styles.pad} />
+                <span key={chosen.id} className={styles.preview}>
+                  <CharacterImage image={chosen.image} alt="" className={styles.previewImg} sizes="15vw" />
+                </span>
               </span>
             )}
           </div>

@@ -24,11 +24,6 @@
   transition: transform var(--motion-fast), box-shadow var(--motion-fast), background var(--motion-fast);
 }
 
-.key:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: var(--highlight-top), 0 8px 0 var(--color-dark-teal-20);
-}
-
 .key:active:not(:disabled) {
   transform: translateY(4px);
   box-shadow: var(--highlight-top), 0 2px 0 var(--color-dark-teal-20);
@@ -38,9 +33,31 @@
   box-shadow: var(--highlight-top), 0 6px 0 var(--color-dark-teal-20), var(--focus-ring);
 }
 
+.key:active:not(:disabled) {
+  background: var(--color-cyan-100);
+  border-color: var(--color-cyan-700);
+}
+
+/* Quick cyan flash on every accepted press (also from a physical keyboard) */
+.flashA { animation: flashA 260ms ease-out; }
+.flashB { animation: flashB 260ms ease-out; }
+
+@keyframes flashA {
+  0% { background: var(--color-cyan); transform: translateY(4px); }
+  100% { transform: none; }
+}
+
+@keyframes flashB {
+  0% { background: var(--color-cyan); transform: translateY(4px); }
+  100% { transform: none; }
+}
+
 .key:disabled {
   cursor: default;
-  opacity: 0.45;
+  background: var(--state-disabled-bg);
+  color: var(--state-disabled-text);
+  border-color: var(--color-dark-teal-20);
+  box-shadow: none;
 }
 
 .delete {
@@ -49,25 +66,53 @@
 
 .ok {
   background: var(--state-disabled-bg);
+  color: var(--state-disabled-text);
+  border-color: var(--color-dark-teal-20);
+  box-shadow: none;
+}
+
+.ok.off:active {
+  transform: none;
+}
+
+.nudgeA { animation: nudgeA 360ms ease-out; }
+.nudgeB { animation: nudgeB 360ms ease-out; }
+
+@keyframes nudgeA {
+  0%, 100% { translate: 0; }
+  30% { translate: -7px 0; }
+  65% { translate: 6px 0; }
+}
+
+@keyframes nudgeB {
+  0%, 100% { translate: 0; }
+  30% { translate: -7px 0; }
+  65% { translate: 6px 0; }
 }
 
 .ready {
+  color: var(--color-dark-teal);
+  border-color: var(--stroke-outline);
   background: linear-gradient(180deg, color-mix(in srgb, var(--color-bright-green) 85%, white), var(--color-bright-green));
   box-shadow: var(--highlight-top), 0 6px 0 var(--color-green-700);
   animation: ready 500ms ease-out;
 }
 
-.ready:hover:not(:disabled) {
-  box-shadow: var(--highlight-top), 0 8px 0 var(--color-green-700);
-}
-
-.ready:disabled,
-.ok:not(:disabled) {
-  opacity: 1;
-}
 
 @keyframes ready {
   0% { transform: scale(1); }
   45% { transform: scale(1.12); }
   100% { transform: scale(1); }
+}
+
+/* Hover effects only for a mouse or trackpad, never needed on touch screens */
+@media (hover: hover) and (pointer: fine) {
+  .key:hover:not(:disabled):not(:active):not(.off) {
+    transform: translateY(-2px);
+    box-shadow: var(--highlight-top), 0 8px 0 var(--color-dark-teal-20);
+  }
+
+  .ready:hover:not(:active) {
+    box-shadow: var(--highlight-top), 0 8px 0 var(--color-green-700);
+  }
 }

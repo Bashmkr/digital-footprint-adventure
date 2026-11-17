@@ -22,7 +22,7 @@
 .img {
   width: auto;
   height: 100%;
-  filter: drop-shadow(0 12px 18px rgb(4 30 38 / 0.45));
+  filter: var(--character-filter);
 }
 
 /* Tap reactions: short, single-run, transform/filter only */
@@ -30,7 +30,7 @@
 .wiggle { animation: wiggle 500ms ease-in-out; }
 .glow { animation: glow 600ms ease-out; }
 .wave { animation: wave 600ms ease-in-out; }
-.idle { animation: hop 500ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.idle { animation: tilt 1200ms ease-in-out; }
 .enter { animation: wave 600ms ease-in-out 550ms both; }
 
 @keyframes hop {
@@ -56,4 +56,9 @@
   0%, 100% { transform: rotate(0); }
   30% { transform: rotate(-6deg) translateY(-3%); }
   65% { transform: rotate(4deg); }
+}
+
+@keyframes tilt {
+  0%, 100% { transform: rotate(0); }
+  35%, 65% { transform: rotate(-5deg); }
 }

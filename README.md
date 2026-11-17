@@ -1,8 +1,8 @@
 # Digital Footprint Adventure
 
-A classroom web game for Grades 1–3. Students help **Digi** the robot find 4 Cyber Stars across four worlds.
+A classroom web game for Grades 1–3. Students help **Digi**, the digital squirrel, find 4 Cyber Stars across four worlds.
 
-**Current phase:** Student experience update (Landing, Join, Lobby). Visual and front-end only: no backend, no gameplay yet.
+**Current phase:** UI refinement and the new squirrel mascot (Landing, Join, Lobby). Visual and front-end only: no backend, no gameplay yet.
 **Design rules:** `DIGITAL_FOOTPRINT_DESIGN_SYSTEM.md` v2.0 (in the project files `design-system/` folder).
 
 ## Run it locally
@@ -32,9 +32,30 @@ Other checks: `npm run lint` and `npm run typecheck`.
 | `/` | Landing | Digi's welcome, **Join Adventure**, Cyber Stars 0/4, world cards: World 1 *ready* (opens Join), Worlds 2–4 *locked* (tap: Digi says "That world is locked. Let's join first!") |
 | `/join` | Join | Step 1: 6-digit room code on a large number keypad (a physical keyboard and paste also work). Step 2: name. Step 3: explorer. Then **Join Game** |
 | `/join?room=482913` | Join from a room link | Skips the keypad and starts at the name step, with a "Change room" button. A broken link shows the keypad with a friendly message |
-| `/lobby` | Lobby | Digi and the chosen explorer on the stage, tap reactions, room chip, "Waiting for your teacher", **Leave** with a confirmation dialog |
+| `/lobby` | Lobby | Digi and the chosen explorer by the Footprint Forest portal ("Next stop"). Tap Digi, the explorer or the stars for short reactions. Shows the room, the status steps (joined → waiting for your teacher → adventure starts) and "Your crew" with empty seats. **Leave** asks for confirmation |
 
 Join details are kept only in the browser tab (`sessionStorage`). Opening `/lobby` without joining sends the student to `/join`.
+
+## Digi, the digital squirrel
+
+- **Originals:** the poses Bash approved are stored untouched in the project files `Digi Squirrel/` folder.
+- **App copies:** cleaned transparent WebP copies live in `public/assets/characters/digi/` and are listed in `public/assets/MANIFEST.md`.
+- **Expression map:** `src/lib/digiMood.ts` sets which pose each expression uses. Every one of Digi's lines (`src/lib/digiLines.ts`) names an expression, so the right pose shows up on every screen automatically.
+- **Adding dedicated Encouraging or Celebrating art later:**
+  1. Clean the image and save it as `digi-<pose>-<width>.webp` in `public/assets/characters/digi/`.
+  2. Add it to `DIGI.poses` in `src/lib/assets.ts`.
+  3. Point the mood at it in `MOOD_POSE`.
+- **Old robot:** the robot files (`public/assets/characters/digi-standing-*.webp` and the `Leo Robot/` originals) are kept but no longer used.
+
+## Touch and readability rules
+
+- Hover effects only run with a mouse or trackpad. Every control also has a pressed state for touch.
+- **Not ready yet:** a disabled button looks flat grey. Tapping it gives a small shake instead of doing nothing.
+- No student-facing text is smaller than 20px.
+- **Tested sizes:** visible page sizes, after browser bars, on these devices:
+  - iPad mini, iPad (10th gen), iPad Pro 11 and iPad Pro 13, in portrait and landscape.
+  - Chromebooks at 1366×768, 1280×800 and 1536×864.
+  - A 1920×1080 desktop.
 
 ## Room links and QR codes
 
@@ -53,11 +74,11 @@ All of Digi's lines are always shown as text. Recorded audio can be added later 
 | Room code entry (keypad, keyboard, paste) | Works | Checking that the room really exists |
 | Room link `/join?room=…` | Works | QR images, generated in the teacher dashboard |
 | Name and explorer choice | Works (kept in the tab) | Saving the player to the room |
-| Lobby, Digi and explorer taps, Leave dialog | Works | Seeing classmates join |
+| Lobby, Digi and explorer taps, Leave dialog | Works | Filling "Your crew" with real classmates |
 | "Waiting for your teacher" | Shown | Teacher pressing Start to move everyone into World 1 |
 | World states (ready / locked / completed style) | Shown on the landing | Unlocking worlds and saving found stars |
 | Cyber Stars 0/4 | Shown | Real star count per student |
-| Digi recorded voice | System ready, no clips yet | Only the 12 audio files |
+| Digi recorded voice | System ready, no clips yet | Only the 14 audio files |
 
 ## Project structure
 
@@ -100,4 +121,4 @@ Never put the `service_role` key in a `NEXT_PUBLIC_` variable or in frontend cod
 
 ## Original artwork
 
-The original uploads (in the project files `Leo Robot/`, `Students Charcters/` and `World Background/` folders) are never edited. `public/assets/MANIFEST.md` maps each processed file to its original.
+The original uploads (in the project files `Digi Squirrel/`, `Leo Robot/`, `Students Charcters/` and `World Background/` folders) are never edited. `public/assets/MANIFEST.md` maps each processed file to its original.

@@ -84,9 +84,28 @@
 }
 
 /* Short laptop screens (1366 × 768, 1280 × 800) */
-@media (max-height: 820px) and (min-width: 900px) {
+@media (max-height: 820px) and (min-width: 900px) and (orientation: landscape) {
   .copy {
-    gap: 22px;
+    gap: 18px;
+  }
+  .hero .stage {
+    --portal: min(38dvh, 30vw);
+  }
+  .main {
+    gap: 14px;
+  }
+}
+
+/* Chromebooks with browser bars (about 650–700px tall) */
+@media (max-height: 720px) and (min-width: 900px) and (orientation: landscape) {
+  .copy {
+    gap: 12px;
+  }
+  .titleBlock {
+    --font-size-display: 48px;
+  }
+  .hero .stage {
+    --portal: min(36dvh, 28vw);
   }
 }
 

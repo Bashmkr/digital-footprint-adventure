@@ -10,7 +10,7 @@ import { Wordmark } from "@/components/layout/Wordmark";
 import { WorldStrip } from "@/components/layout/WorldStrip";
 import { Button } from "@/components/ui/Button";
 import { SoundToggle } from "@/components/ui/SoundToggle";
-import type { DigiLineId } from "@/lib/digiLines";
+import { DIGI_LINES, type DigiLineId } from "@/lib/digiLines";
 import { useSound } from "@/lib/sound";
 import styles from "./WelcomeScreen.module.css";
 
@@ -69,7 +69,7 @@ export function WelcomeScreen() {
               Join Adventure
             </Button>
           </div>
-          <DigiPortal className={styles.stage} />
+          <DigiPortal className={styles.stage} mood={DIGI_LINES[line].mood} />
         </section>
 
         <WorldStrip onLockedTap={showLockedHint} />

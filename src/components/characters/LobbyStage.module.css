@@ -1,33 +1,63 @@
 .stage {
-  --portal: min(44dvh, 24vw, 480px);
-  --pad-w: calc(var(--portal) * 0.5);
+  --portal: min(34dvh, 19vw, 420px);
+  --row: 64px;
   position: relative;
-  width: calc(var(--portal) * 2);
-  height: calc(var(--portal) * 1.1);
+  width: calc(var(--portal) * 2.3);
+  height: calc(var(--portal) * 1.1 + var(--row) - 8px);
   margin: 0 auto;
 }
 
 .portal {
   left: 50%;
-  top: 0;
+  top: calc(var(--row) - 8px);
   transform: translateX(-50%);
+}
+
+.nextStop {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: calc(var(--row) - 8px + var(--portal) * 0.86);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  padding: 4px 18px 6px;
+  translate: -50% 0;
+  border: 3px solid var(--color-dark-teal);
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+  color: var(--color-dark-teal);
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.15;
+  white-space: nowrap;
+  box-shadow: 0 5px 0 var(--color-bright-green), 0 5px 0 3px var(--color-dark-teal);
+}
+
+.nextLabel {
+  color: var(--color-green-700);
+  font-size: 20px;
+  font-weight: 700;
 }
 
 .spot {
   position: absolute;
   bottom: 0;
-  width: var(--pad-w);
-  height: calc(var(--portal) * 1.06);
+  height: calc(var(--portal) * 1.06 + var(--row));
   pointer-events: none;
   z-index: 1;
 }
 
-.digiSpot { left: 0; }
-.explorerSpot { right: 0; }
+/* The squirrel is wide (big tail), so Digi's spot is wider than the explorer's */
+.digiSpot { left: 0; width: calc(var(--portal) * 0.8); --pad-w: calc(var(--portal) * 0.6); }
+.explorerSpot { right: 0; width: calc(var(--portal) * 0.55); --pad-w: calc(var(--portal) * 0.5); }
 
 .pad {
-  left: 0;
+  left: 50%;
   bottom: 0;
+  transform: translateX(-50%);
 }
 
 .figure {
@@ -35,7 +65,7 @@
   left: 50%;
   bottom: calc(var(--pad-w) * 0.1);
   width: max-content;
-  height: calc(var(--portal) * 0.98);
+  height: calc(var(--portal) * 0.84);
   transform: translateX(-50%);
   pointer-events: auto;
 }
@@ -45,7 +75,7 @@
 }
 
 .star {
-  position: absolute;
+  position: relative;
   display: grid;
   place-items: center;
   width: var(--target-min);
@@ -73,10 +103,18 @@
   box-shadow: var(--focus-ring);
 }
 
-.star0 { left: 22%; top: 0; }
-.star1 { right: 22%; top: 0; }
-.star2 { left: 36%; bottom: -2%; }
-.star3 { right: 36%; bottom: -2%; }
+.starRow {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 50%;
+  display: flex;
+  gap: 6px;
+  translate: -50% 0;
+}
+
+/* The four Cyber Stars still to find: a gentle arc above the portal */
+.star0, .star3 { margin-top: 6px; }
 .star1 svg { animation-delay: 1.1s; }
 .star2 svg { animation-delay: 2.2s; }
 .star3 svg { animation-delay: 3.3s; }
@@ -89,6 +127,13 @@
 /* Tablets in portrait: more room vertically, so a larger stage */
 @media (max-width: 899px), (orientation: portrait) {
   .stage {
-    --portal: min(30dvh, 46vw, 420px);
+    --portal: min(18dvh, 38vw, 340px);
+  }
+}
+
+/* Short landscape screens (Chromebooks, iPad mini with Safari bars) */
+@media (max-height: 700px) and (orientation: landscape) {
+  .stage {
+    --portal: min(30dvh, 19vw, 420px);
   }
 }
