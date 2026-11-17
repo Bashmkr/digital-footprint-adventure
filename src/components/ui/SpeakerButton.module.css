@@ -28,12 +28,3 @@
 .speaker:focus-visible {
   box-shadow: var(--highlight-top), 0 6px 0 var(--color-cyan-700), var(--focus-ring);
 }
-
-.speaking {
-  animation: ring 1.2s ease-out infinite;
-}
-
-@keyframes ring {
-  0% { box-shadow: var(--highlight-top), 0 6px 0 var(--color-cyan-700), 0 0 0 0 rgb(0 206 250 / 0.55); }
-  100% { box-shadow: var(--highlight-top), 0 6px 0 var(--color-cyan-700), 0 0 0 14px rgb(0 206 250 / 0); }
-}

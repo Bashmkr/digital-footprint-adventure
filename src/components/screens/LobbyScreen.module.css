@@ -1,137 +1,99 @@
-.screen {
-  gap: var(--space-4);
-}
-
 .layout {
   flex: 1;
   display: grid;
-  grid-template-columns: minmax(200px, 0.34fr) minmax(0, 1fr);
-  align-items: end;
-  gap: var(--space-6);
+  grid-template-columns: minmax(0, 1.2fr) minmax(380px, 0.8fr);
+  align-items: center;
+  gap: clamp(16px, 3vw, 56px);
   width: 100%;
-  max-width: 1400px;
+  max-width: 1500px;
   margin: 0 auto;
-  padding-top: var(--space-4);
   min-height: 0;
 }
 
-.guide {
+.leave {
+  min-height: var(--target-min);
+  margin-right: var(--space-2);
+}
+
+/* Digi's bubble above the two-character stage */
+.scene {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-5);
-  align-self: stretch;
+  gap: clamp(12px, 2.4dvh, 28px);
+  min-width: 0;
 }
 
 .bubble {
-  align-self: stretch;
+  width: min(560px, 100%);
 }
 
-.digi {
-  height: min(40dvh, 420px);
-}
-
+/* Info card (white rim, dark outline, drop edge like the Join card) */
 .card {
-  align-self: center;
-  justify-self: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-5);
-  width: 100%;
-  max-width: 720px;
-  padding: var(--space-6);
-  border: var(--outline-width) solid var(--color-dark-teal-20);
+  gap: clamp(16px, 2.6dvh, 28px);
+  padding: clamp(24px, 4dvh, 44px) clamp(20px, 2.4vw, 40px);
+  border: 4px solid var(--color-white);
   border-radius: var(--radius-lg);
-  background: var(--bg-surface);
+  background: var(--bg-surface-glass);
   color: var(--text-primary);
-  box-shadow: var(--elev-card);
   text-align: center;
+  box-shadow: 0 0 0 3px var(--color-dark-teal), 0 12px 0 3px rgb(4 30 38 / 0.45), var(--elev-dialog);
+  animation: rise 500ms 300ms both;
 }
 
 .title {
   font-size: var(--font-size-level-title);
   font-weight: 600;
   line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.name {
   color: var(--text-brand);
 }
 
-.player {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.avatarPanel {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  width: clamp(180px, 30dvh, 280px);
-  aspect-ratio: 3 / 4;
-  padding-top: var(--space-3);
-  border: 4px solid var(--color-bright-green);
-  border-radius: var(--radius-lg);
-  background: var(--color-cyan-100);
-  overflow: hidden;
-  box-shadow: 0 6px 0 var(--color-green-700);
-}
-
-.avatar {
-  width: auto;
-  height: 96%;
-  max-width: 100%;
-  object-fit: contain;
-  object-position: bottom center;
-}
-
-.nickname {
-  margin-top: var(--space-2);
-  font-family: var(--font-heading);
-  font-size: calc(var(--font-size-player-name) * 1.4);
-  font-weight: 600;
-  line-height: 1.1;
-  word-break: break-word;
-}
-
 .room {
-  font-size: 18px;
-  font-weight: 800;
-  color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 1px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-5);
+  border: 3px solid var(--color-dark-teal);
+  border-radius: var(--radius-pill);
+  background: var(--color-green-100);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-instruction);
+  font-weight: 600;
+}
+
+.roomIcon {
+  color: var(--color-green-700);
 }
 
 .roomCode {
-  display: inline-block;
-  margin-left: var(--space-2);
-  padding: 2px var(--space-3);
-  border-radius: var(--radius-sm);
-  background: var(--color-yellow-100);
-  border: 2px solid var(--color-warm-yellow);
-  color: var(--text-primary);
-  font-family: var(--font-heading);
-  letter-spacing: 3px;
+  letter-spacing: 2px;
+  font-variant-numeric: tabular-nums;
 }
 
 .waiting {
   display: inline-flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: var(--target-min);
   padding: var(--space-3) var(--space-5);
   border-radius: var(--radius-pill);
-  background: var(--color-cyan-100);
-  border: var(--outline-width) solid var(--color-cyan);
-  font-family: var(--font-body);
+  background: var(--color-dark-teal);
+  color: var(--color-white);
+  font-family: var(--font-heading);
   font-size: var(--font-size-instruction);
-  font-weight: 800;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: inset 0 3px 0 rgb(255 255 255 / 0.18);
 }
 
 .hourglass {
-  flex: none;
-  color: var(--color-deep-teal);
+  color: var(--color-warm-yellow);
 }
 
 /* Calm waiting dots (no stressful countdown, §7.11) */
@@ -144,69 +106,53 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--color-deep-teal);
+  background: var(--color-cyan);
   animation: breathe 1.6s ease-in-out infinite;
 }
 
 .dots span:nth-child(2) { animation-delay: 0.2s; }
 .dots span:nth-child(3) { animation-delay: 0.4s; }
 
+.tip {
+  color: var(--text-secondary);
+  font-size: var(--font-size-body);
+}
+
+.dialogText {
+  font-size: var(--font-size-instruction);
+  color: var(--text-secondary);
+}
+
 @keyframes breathe {
-  0%, 100% { opacity: 0.25; }
-  50% { opacity: 1; }
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1); }
 }
 
-.headerRight {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
 }
 
+/* Short laptop screens */
 @media (max-height: 820px) and (min-width: 900px) {
-  .card {
-    padding: var(--space-5) var(--space-6);
-    gap: var(--space-4);
-  }
-  .avatarPanel {
-    width: clamp(160px, 26dvh, 240px);
-  }
-  .digi {
-    height: min(34dvh, 300px);
+  .tip { display: none; }
+}
+
+@media (max-width: 1400px) {
+  .waiting {
+    font-size: var(--font-size-body);
+    padding: var(--space-3) var(--space-4);
   }
 }
 
-@media (max-width: 1279px) and (min-width: 900px) {
-  .layout {
-    grid-template-columns: 250px minmax(0, 1fr);
-    gap: var(--space-5);
-  }
-  .bubble {
-    padding: var(--space-4) var(--space-4) var(--space-3) var(--space-5);
-  }
-}
-
-@media (max-width: 899px) {
+/* Tablets in portrait and narrow screens: stack the scene over the card */
+@media (max-width: 899px), (orientation: portrait) {
   .layout {
     grid-template-columns: 1fr;
-    align-items: start;
-    gap: var(--space-5);
+    align-content: center;
+    justify-items: center;
   }
-  .guide {
-    flex-direction: row-reverse;
-    justify-content: center;
-    align-items: center;
-  }
-  .bubble {
-    align-self: center;
-    flex: 1;
-  }
-  .bubble::after {
-    display: none;
-  }
-  .digi {
-    height: 18dvh;
-  }
-  .avatarPanel {
-    width: clamp(160px, 20dvh, 220px);
+  .card {
+    width: min(620px, 100%);
   }
 }

@@ -1,78 +1,91 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AvatarOption } from "@/components/characters/AvatarOption";
+import { CharacterImage } from "@/components/characters/CharacterImage";
 import { Digi } from "@/components/characters/Digi";
 import { SpeechBubble } from "@/components/characters/SpeechBubble";
-import { ScreenShell } from "@/components/layout/ScreenShell";
+import { CodeSlots } from "@/components/game/CodeSlots";
+import { NumberKeypad } from "@/components/game/NumberKeypad";
+import { HoverPad } from "@/components/game/PortalRing";
+import { AdventureFrame } from "@/components/layout/AdventureFrame";
+import { GameHeader } from "@/components/layout/GameHeader";
 import { StepDots } from "@/components/layout/StepDots";
-import { Wordmark } from "@/components/layout/Wordmark";
 import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
+import { SoundToggle } from "@/components/ui/SoundToggle";
 import { TextField } from "@/components/ui/TextField";
-import { AVATARS, type AvatarId } from "@/lib/assets";
+import { AVATARS, getAvatar, type AvatarId } from "@/lib/assets";
+import type { DigiLineId } from "@/lib/digiLines";
 import { usePlayer } from "@/lib/player";
+import { ROOM_PARAM, readRoomParam } from "@/lib/roomLink";
 import {
   NICKNAME_MAX,
   ROOM_CODE_LENGTH,
   cleanNickname,
-  cleanRoomCode,
+  formatRoomCode,
   isNicknameValid,
   isRoomCodeValid,
 } from "@/lib/validation";
 import styles from "./JoinScreen.module.css";
 
 type Step = 0 | 1 | 2;
-
-/** What Digi says on each step (short, simple English: §3.4, §3.5). */
-const DIGI_SAYS: Record<Step, string> = {
-  0: "Type the code your teacher shows you.",
-  1: "What is your name?",
-  2: "Pick your explorer!",
-};
+type LinkState = "none" | "valid" | "invalid";
 
 /**
- * Student join screen (Phase 1, screen 2).
- * One task per step: room code → nickname → avatar → Join Game.
+ * Student join screen: room code (keypad or room link) → name → explorer → Join Game.
  * Visual only: the room code is not checked against a server yet.
  */
 export function JoinScreen() {
   const router = useRouter();
-  const { player, join } = usePlayer();
+  const params = useSearchParams();
+  const { player, ready, join } = usePlayer();
   const [step, setStep] = useState<Step>(0);
   const [roomCode, setRoomCode] = useState("");
+  const [link, setLink] = useState<LinkState>("none");
   const [nickname, setNickname] = useState("");
   const [avatarId, setAvatarId] = useState<AvatarId | null>(null);
-  const prefilled = useRef(false);
-  const fieldRef = useRef<HTMLInputElement>(null);
+  const initialised = useRef(false);
+  const nameRef = useRef<HTMLInputElement>(null);
 
-  // If the student comes back from the lobby, keep what they typed.
+  // Read the room link once (?room=482913), otherwise restore what the child typed before.
   useEffect(() => {
-    if (player && !prefilled.current) {
-      prefilled.current = true;
-       
+    if (initialised.current || !ready) return;
+    initialised.current = true;
+    const fromLink = readRoomParam(params.get(ROOM_PARAM));
+    /* eslint-disable react-hooks/set-state-in-effect */
+    if (fromLink.kind === "valid") {
+      setRoomCode(fromLink.code);
+      setLink("valid");
+      setStep(1);
+    } else if (fromLink.kind === "invalid") {
+      setLink("invalid");
+    } else if (player) {
       setRoomCode(player.roomCode);
+    }
+    if (player) {
       setNickname(player.nickname);
       setAvatarId(player.avatarId);
-       
     }
-  }, [player]);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, [params, player, ready]);
 
   useEffect(() => {
-    fieldRef.current?.focus({ preventScroll: true });
+    if (step === 1) nameRef.current?.focus({ preventScroll: true });
   }, [step]);
 
-  const canContinue =
-    step === 0 ? isRoomCodeValid(roomCode) : step === 1 ? isNicknameValid(nickname) : avatarId !== null;
+  const digiLine: DigiLineId =
+    step === 0 ? (link === "invalid" ? "wrongLink" : "keypad") : step === 1 ? (link === "valid" ? "fromLink" : "name") : "explorer";
 
-  const goNext = () => {
-    if (!canContinue) return;
-    if (step < 2) {
-      setStep((step + 1) as Step);
-      return;
-    }
-    join({ roomCode, nickname: nickname.trim(), avatarId: avatarId! });
-    router.push("/lobby");
+  const submitCode = useCallback(() => {
+    if (isRoomCodeValid(roomCode)) setStep(1);
+  }, [roomCode]);
+
+  const changeRoom = () => {
+    setRoomCode("");
+    setLink("none");
+    setStep(0);
   };
 
   const goBack = () => {
@@ -80,51 +93,79 @@ export function JoinScreen() {
     else setStep((step - 1) as Step);
   };
 
+  const finish = () => {
+    if (!isRoomCodeValid(roomCode) || !isNicknameValid(nickname) || !avatarId) return;
+    join({ roomCode, nickname: nickname.trim(), avatarId });
+    router.push("/lobby");
+  };
+
+  const chosen = getAvatar(avatarId);
+
   return (
-    <ScreenShell
+    <AdventureFrame
       header={
-        <>
-          <Wordmark size="sm" as="p" />
-          <StepDots total={3} current={step} />
-        </>
+        <GameHeader
+          end={
+            <>
+              <StepDots total={3} current={step} />
+              <SoundToggle />
+            </>
+          }
+        />
       }
       className={styles.screen}
     >
       <div className={styles.layout}>
         <aside className={styles.guide}>
-          <SpeechBubble key={step} text={DIGI_SAYS[step]} tail="bottom" className={styles.bubble} />
-          <Digi className={styles.digi} priority sizes="(max-width: 900px) 30vw, 20vw" />
+          <SpeechBubble line={digiLine} tail="bottom" speaker="Digi" className={styles.bubble} />
+          <div className={styles.stage}>
+            <HoverPad className={styles.pad} />
+            <Digi className={styles.digi} priority sizes="(max-width: 900px) 25vw, 18vw" />
+            {step === 2 && chosen && (
+              <span key={chosen.id} className={styles.preview}>
+                <CharacterImage image={chosen.image} alt="" className={styles.previewImg} sizes="15vw" />
+              </span>
+            )}
+          </div>
         </aside>
 
-        <form
-          className={styles.card}
-          onSubmit={(event) => {
-            event.preventDefault();
-            goNext();
-          }}
-          aria-label="Join the adventure"
-        >
-          <div className={styles.body}>
-            {step === 0 && (
-              <TextField
-                ref={fieldRef}
-                id="room-code"
-                label="Room code"
-                code
-                value={roomCode}
-                onChange={(e) => setRoomCode(cleanRoomCode(e.target.value))}
-                placeholder={"•".repeat(ROOM_CODE_LENGTH)}
-                inputMode="text"
-                autoComplete="off"
-                autoCapitalize="characters"
-                spellCheck={false}
-                hint={`${ROOM_CODE_LENGTH} letters or numbers`}
-              />
-            )}
+        <section className={styles.card} aria-label="Join the adventure">
+          {step === 0 && (
+            <div className={styles.codeStep}>
+              <div className={styles.codeInfo}>
+                <h1 className={styles.stepTitle}>Room code</h1>
+                <CodeSlots value={roomCode} length={ROOM_CODE_LENGTH} label="Room code" />
+                <p className={styles.hint}>{ROOM_CODE_LENGTH} numbers from your teacher</p>
+                <Button variant="secondary" icon="back" onClick={goBack} className={styles.codeBack}>
+                  Back
+                </Button>
+              </div>
+              <NumberKeypad value={roomCode} length={ROOM_CODE_LENGTH} onChange={setRoomCode} onSubmit={submitCode} />
+            </div>
+          )}
 
-            {step === 1 && (
+          {step === 1 && (
+            <form
+              className={styles.step}
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (isNicknameValid(nickname)) setStep(2);
+              }}
+            >
+              <div className={styles.roomChip}>
+                <span className={styles.roomOk} aria-hidden="true">
+                  <Icon name="check" size={24} />
+                </span>
+                <span>
+                  Room <strong>{formatRoomCode(roomCode)}</strong>
+                </span>
+                <button type="button" className={styles.changeRoom} onClick={changeRoom}>
+                  <Icon name="edit" size={22} />
+                  Change room
+                </button>
+              </div>
               <TextField
-                ref={fieldRef}
+                ref={nameRef}
                 id="nickname"
                 label="Your name"
                 value={nickname}
@@ -134,42 +175,48 @@ export function JoinScreen() {
                 autoCapitalize="words"
                 spellCheck={false}
                 maxLength={NICKNAME_MAX}
+                enterKeyHint="next"
                 hint="Use your first name or a nickname."
               />
-            )}
+              <div className={styles.actions}>
+                <Button variant="secondary" icon="back" onClick={goBack}>
+                  Back
+                </Button>
+                <Button type="submit" icon="next" iconPosition="end" disabled={!isNicknameValid(nickname)}>
+                  Next
+                </Button>
+              </div>
+            </form>
+          )}
 
-            {step === 2 && (
+          {step === 2 && (
+            <div className={styles.step}>
               <fieldset className={styles.avatars}>
-                <legend className="visually-hidden">Pick your explorer</legend>
-                {AVATARS.map((avatar) => (
-                  <AvatarOption
-                    key={avatar.id}
-                    avatar={avatar}
-                    name="avatar"
-                    selected={avatarId === avatar.id}
-                    onSelect={(a) => setAvatarId(a.id)}
-                  />
-                ))}
+                <legend className={styles.stepTitle}>Pick your explorer</legend>
+                <div className={styles.avatarGrid}>
+                  {AVATARS.map((avatar) => (
+                    <AvatarOption
+                      key={avatar.id}
+                      avatar={avatar}
+                      name="avatar"
+                      selected={avatarId === avatar.id}
+                      onSelect={(a) => setAvatarId(a.id)}
+                    />
+                  ))}
+                </div>
               </fieldset>
-            )}
-          </div>
-
-          <div className={styles.actions}>
-            <Button variant="secondary" icon="back" onClick={goBack}>
-              Back
-            </Button>
-            {step < 2 ? (
-              <Button type="submit" icon="next" iconPosition="end" disabled={!canContinue}>
-                Next
-              </Button>
-            ) : (
-              <Button type="submit" size="lg" icon="rocket" disabled={!canContinue}>
-                Join Game
-              </Button>
-            )}
-          </div>
-        </form>
+              <div className={styles.actions}>
+                <Button variant="secondary" icon="back" onClick={goBack}>
+                  Back
+                </Button>
+                <Button size="lg" icon="rocket" onClick={finish} disabled={!avatarId}>
+                  Join Game
+                </Button>
+              </div>
+            </div>
+          )}
+        </section>
       </div>
-    </ScreenShell>
+    </AdventureFrame>
   );
 }

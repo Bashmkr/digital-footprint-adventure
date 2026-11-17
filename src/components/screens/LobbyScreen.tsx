@@ -1,86 +1,107 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef } from "react";
-import { CharacterImage } from "@/components/characters/CharacterImage";
-import { Digi } from "@/components/characters/Digi";
+import { useEffect, useRef, useState } from "react";
+import { DigiHeadshot } from "@/components/characters/DigiHeadshot";
+import { LobbyStage } from "@/components/characters/LobbyStage";
 import { PlayerBadge } from "@/components/characters/PlayerBadge";
 import { SpeechBubble } from "@/components/characters/SpeechBubble";
-import { ScreenShell } from "@/components/layout/ScreenShell";
-import { Wordmark } from "@/components/layout/Wordmark";
+import { StarCounter } from "@/components/game/StarCounter";
+import { AdventureFrame } from "@/components/layout/AdventureFrame";
+import { GameHeader } from "@/components/layout/GameHeader";
 import { Button } from "@/components/ui/Button";
+import { Dialog } from "@/components/ui/Dialog";
 import { Icon } from "@/components/ui/Icon";
+import { SoundToggle } from "@/components/ui/SoundToggle";
 import { getAvatar } from "@/lib/assets";
+import { DIGI_TAP_LINES, type DigiLineId } from "@/lib/digiLines";
 import { usePlayer } from "@/lib/player";
+import { useSound } from "@/lib/sound";
+import { formatRoomCode } from "@/lib/validation";
 import styles from "./LobbyScreen.module.css";
 
 /**
- * Student lobby (Phase 1, screen 3) — visual only.
- * Shows the student's avatar and name while they wait. No realtime connection yet.
+ * Student lobby: Digi and the child's explorer wait together in front of the
+ * Footprint Forest portal. Visual only: no realtime connection yet, so the
+ * teacher's "start" and classmates arrive in the backend phase.
  */
 export function LobbyScreen() {
   const router = useRouter();
   const { player, ready, leave } = usePlayer();
+  const { say, stop } = useSound();
   const avatar = getAvatar(player?.avatarId);
   const leaving = useRef(false);
+  const greeted = useRef(false);
+  const [line, setLine] = useState<DigiLineId>("lobbyIn");
+  const [confirmLeave, setConfirmLeave] = useState(false);
 
   // No join details in this tab: send the student to the join screen.
   useEffect(() => {
     if (ready && !leaving.current && (!player || !avatar)) router.replace("/join");
   }, [ready, player, avatar, router]);
 
+  useEffect(() => {
+    if (player && avatar && !greeted.current) {
+      greeted.current = true;
+      say("lobbyIn");
+    }
+  }, [player, avatar, say]);
+
   if (!player || !avatar) {
-    return <ScreenShell>{null}</ScreenShell>;
+    return <AdventureFrame header={<GameHeader />}>{null}</AdventureFrame>;
   }
 
-  const digiMessage = `Great job, ${player.nickname}! Your teacher will start soon.`;
+  const speak = (id: DigiLineId) => {
+    setLine(id);
+    say(id);
+  };
+
+  const doLeave = () => {
+    leaving.current = true;
+    stop();
+    router.push("/");
+    leave();
+  };
 
   return (
-    <ScreenShell
+    <AdventureFrame
       header={
-        <>
-          <Wordmark size="sm" as="p" />
-          <div className={styles.headerRight}>
-            <Button
-              variant="secondary"
-              icon="home"
-              onClick={() => {
-                leaving.current = true;
-                router.push("/");
-                leave();
-              }}
-            >
+        <GameHeader
+          start={
+            <Button variant="secondary" icon="home" onClick={() => setConfirmLeave(true)} className={styles.leave}>
               Leave
             </Button>
-            <PlayerBadge avatar={avatar} nickname={player.nickname} />
-          </div>
-        </>
+          }
+          end={
+            <>
+              <PlayerBadge avatar={avatar} nickname={player.nickname} />
+              <StarCounter found={0} total={4} />
+              <SoundToggle />
+            </>
+          }
+        />
       }
-      className={styles.screen}
     >
       <div className={styles.layout}>
-        <aside className={styles.guide}>
-          <SpeechBubble text={digiMessage} tail="bottom" className={styles.bubble} />
-          <Digi className={styles.digi} priority greet sizes="(max-width: 900px) 30vw, 22vw" />
-        </aside>
+        <section className={styles.scene} aria-label="Digi and your explorer">
+          <SpeechBubble line={line} tail="bottom" speaker="Digi" className={styles.bubble} />
+          <LobbyStage
+            avatar={avatar}
+            onDigiTap={(n) => speak(DIGI_TAP_LINES[(n - 1) % DIGI_TAP_LINES.length])}
+            onStarTap={() => speak("starTap")}
+          />
+        </section>
 
         <section className={styles.card} aria-labelledby="lobby-title">
           <h1 id="lobby-title" className={styles.title}>
-            You are in!
+            You are in, <span className={styles.name}>{player.nickname}</span>!
           </h1>
-
-          <div className={styles.player}>
-            <div className={styles.avatarPanel}>
-              <CharacterImage image={avatar.image} alt={avatar.alt} className={styles.avatar} priority sizes="(max-width: 900px) 40vw, 20vw" />
-            </div>
-            <p className={styles.nickname}>{player.nickname}</p>
-            <p className={styles.room}>
-              Room <span className={styles.roomCode}>{player.roomCode}</span>
-            </p>
-          </div>
-
-          <div className={styles.waiting} role="status" aria-live="polite">
-            <Icon name="hourglass" size={36} className={styles.hourglass} />
+          <p className={styles.room}>
+            <Icon name="check" size={28} className={styles.roomIcon} />
+            Room <span className={styles.roomCode}>{formatRoomCode(player.roomCode)}</span>
+          </p>
+          <div className={styles.waiting} role="status">
+            <Icon name="hourglass" size={32} className={styles.hourglass} />
             <span>Waiting for your teacher</span>
             <span className={styles.dots} aria-hidden="true">
               <span />
@@ -88,9 +109,28 @@ export function LobbyScreen() {
               <span />
             </span>
           </div>
+          <p className={styles.tip}>Tap Digi or a star while you wait!</p>
         </section>
       </div>
 
-    </ScreenShell>
+      <Dialog
+        open={confirmLeave}
+        onClose={() => setConfirmLeave(false)}
+        title="Leave the adventure?"
+        badge={<DigiHeadshot size={112} />}
+        actions={
+          <>
+            <Button variant="secondary" size="lg" icon="home" onClick={doLeave}>
+              Leave
+            </Button>
+            <Button size="lg" icon="check" onClick={() => setConfirmLeave(false)} autoFocus>
+              Stay
+            </Button>
+          </>
+        }
+      >
+        <p className={styles.dialogText}>You will need the room code to come back.</p>
+      </Dialog>
+    </AdventureFrame>
   );
 }

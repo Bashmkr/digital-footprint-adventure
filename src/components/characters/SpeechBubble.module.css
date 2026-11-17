@@ -71,3 +71,17 @@
   line-height: 1.1;
   box-shadow: 0 3px 0 var(--color-dark-teal);
 }
+
+.none::after {
+  display: none;
+}
+
+/* New line: a quick fade so children notice Digi said something new */
+.text {
+  animation: lineIn 220ms ease-out both;
+}
+
+@keyframes lineIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}

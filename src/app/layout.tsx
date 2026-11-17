@@ -7,6 +7,7 @@ import "@fontsource/nunito/700.css";
 import "@fontsource/nunito/800.css";
 import "./globals.css";
 import { PlayerProvider } from "@/lib/player";
+import { SoundProvider } from "@/lib/sound";
 
 export const metadata: Metadata = {
   title: "Digital Footprint Adventure",
@@ -24,7 +25,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" dir="ltr">
       <body>
-        <PlayerProvider>{children}</PlayerProvider>
+        <SoundProvider>
+          <PlayerProvider>{children}</PlayerProvider>
+        </SoundProvider>
       </body>
     </html>
   );

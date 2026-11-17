@@ -1,0 +1,44 @@
+.slots {
+  display: flex;
+  justify-content: center;
+  gap: clamp(6px, 0.8vw, 12px);
+}
+
+.slot {
+  display: grid;
+  place-items: center;
+  width: clamp(48px, 4.4vw, 68px);
+  height: clamp(60px, 5.6vw, 84px);
+  border: var(--outline-width) solid var(--color-dark-teal-20);
+  border-radius: var(--radius-md);
+  background: var(--color-cyan-100);
+  color: var(--color-dark-teal);
+  font-family: var(--font-heading);
+  font-size: clamp(32px, 3vw, 46px);
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: inset 0 4px 0 var(--color-dark-teal-12);
+  transition: border-color var(--motion-fast), background var(--motion-fast), transform var(--motion-fast);
+}
+
+.gapAfter {
+  margin-right: clamp(10px, 1.4vw, 22px);
+}
+
+.filled {
+  border-color: var(--color-dark-teal);
+  background: var(--color-white);
+  box-shadow: 0 4px 0 var(--color-dark-teal-20);
+  animation: drop 160ms ease-out;
+}
+
+.current {
+  border-color: var(--color-cyan);
+  background: var(--color-white);
+  box-shadow: 0 0 0 4px rgb(0 206 250 / 0.3);
+}
+
+@keyframes drop {
+  from { transform: scale(0.85); }
+  to { transform: scale(1); }
+}

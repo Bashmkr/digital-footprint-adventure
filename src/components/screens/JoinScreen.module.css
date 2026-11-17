@@ -5,67 +5,193 @@
 .layout {
   flex: 1;
   display: grid;
-  grid-template-columns: minmax(200px, 0.32fr) minmax(0, 1fr);
-  align-items: end;
-  gap: var(--space-6);
+  grid-template-columns: minmax(240px, 0.36fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(16px, 2.5vw, 48px);
   width: 100%;
   max-width: 1400px;
   margin: 0 auto;
-  padding-top: var(--space-4);
+  min-height: 0;
 }
 
+/* Digi's corner: bubble above, Digi on his pad, explorer preview beside him */
 .guide {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-5);
-  align-self: stretch;
-  justify-content: flex-end;
+  justify-content: center;
+  gap: var(--space-6);
   min-height: 0;
 }
 
 .bubble {
   align-self: stretch;
-  animation: appear var(--motion-base) both;
+}
+
+.stage {
+  --h: min(38dvh, 380px);
+  --pad-w: calc(var(--h) * 0.62);
+  position: relative;
+  width: calc(var(--h) * 0.95);
+  height: var(--h);
+}
+
+.pad {
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
 }
 
 .digi {
-  height: min(40dvh, 420px);
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--h) * 0.06);
+  height: calc(var(--h) * 0.92);
+  transform: translateX(-50%);
+  filter: drop-shadow(0 12px 18px rgb(4 30 38 / 0.45));
+}
+
+/* Chosen explorer pops in next to Digi (step 3) */
+.preview {
+  position: absolute;
+  right: -18%;
+  bottom: calc(var(--h) * 0.04);
+  height: calc(var(--h) * 0.62);
+  animation: popIn 400ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.previewImg {
+  width: auto;
+  height: 100%;
+  filter: drop-shadow(0 10px 14px rgb(4 30 38 / 0.45));
 }
 
 .card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
-  align-self: center;
   width: 100%;
-  max-width: 1000px;
-  padding: var(--space-6);
-  border: var(--outline-width) solid var(--color-dark-teal-20);
+  max-width: 980px;
+  justify-self: center;
+  padding: clamp(20px, 2.4vw, 36px);
+  border: 4px solid var(--color-white);
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
   color: var(--text-primary);
-  box-shadow: var(--elev-card);
+  box-shadow:
+    0 0 0 3px var(--color-dark-teal),
+    0 14px 0 3px rgb(4 30 38 / 0.35),
+    0 30px 60px rgb(0 0 0 / 0.3);
 }
 
-.body {
+.step {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  min-height: 200px;
+  gap: clamp(16px, 2.6dvh, 32px);
+}
+
+.stepTitle {
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-level-title);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--text-brand);
+}
+
+/* Keypad step: code on the left, keypad on the right (stacked on portrait) */
+.codeStep {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(16px, 3vw, 48px);
+}
+
+.codeInfo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  text-align: center;
+}
+
+.codeInfo .stepTitle {
+  margin: 0;
+}
+
+.hint {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-secondary);
+}
+
+.codeBack {
+  margin-top: var(--space-3);
+}
+
+.roomChip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-self: flex-start;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-2);
+  border: var(--outline-width) solid var(--color-bright-green);
+  border-radius: var(--radius-pill);
+  background: var(--color-green-100);
+  font-size: var(--font-size-body);
+  font-weight: 800;
+}
+
+.roomChip strong {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.roomOk {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--color-dark-teal);
+  border-radius: 50%;
+  background: var(--color-bright-green);
+  color: var(--color-dark-teal);
+}
+
+.changeRoom {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target-min);
+  padding: 0 var(--space-4);
+  border: 2px solid var(--color-deep-teal);
+  border-radius: var(--radius-pill);
+  background: var(--color-white);
+  color: var(--color-deep-teal);
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .avatars {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-5);
   margin: 0;
-  padding: var(--space-3) var(--space-3) 0;
+  padding: 0;
   border: 0;
+  min-width: 0;
 }
 
-.avatars > * {
-  max-height: min(42dvh, 340px);
+.avatarGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 1.6vw, 24px);
+  padding: var(--space-3) var(--space-3) 0;
+}
+
+.avatarGrid > * {
+  max-height: min(36dvh, 320px);
   width: auto;
   justify-self: center;
 }
@@ -77,66 +203,41 @@
   gap: var(--target-gap);
 }
 
-@keyframes appear {
-  from { opacity: 0; transform: translateY(6px); }
+@keyframes popIn {
+  from { opacity: 0; transform: translateY(20%) scale(0.8); }
   to { opacity: 1; transform: none; }
 }
 
 /* Short laptop screens */
 @media (max-height: 820px) and (min-width: 900px) {
-  .card {
-    padding: var(--space-5) var(--space-6);
-    gap: var(--space-5);
-  }
-  .digi {
-    height: min(36dvh, 320px);
-  }
+  .stage { --h: min(34dvh, 300px); }
+  .guide { gap: var(--space-5); }
+  .stepTitle { font-size: 34px; }
 }
 
-/* Tablets in landscape: give the card more room */
+/* Tablet landscape */
 @media (max-width: 1279px) and (min-width: 900px) {
-  .layout {
-    grid-template-columns: 240px minmax(0, 1fr);
-    gap: var(--space-5);
-  }
-  .bubble {
-    padding: var(--space-4) var(--space-4) var(--space-3) var(--space-5);
-  }
-  .avatars {
-    gap: var(--space-4);
-  }
+  .layout { grid-template-columns: 240px minmax(0, 1fr); }
+  .bubble { padding: var(--space-5) var(--space-4) var(--space-3) var(--space-5); }
 }
 
-/* iPad portrait: Digi + bubble on top, card below, avatars 2 × 2 */
-@media (max-width: 899px) {
+/* Portrait: Digi + bubble in a row on top, card below; code step stacks */
+@media (max-width: 899px), (orientation: portrait) {
   .layout {
     grid-template-columns: 1fr;
     align-items: start;
-    gap: var(--space-5);
+    align-content: start;
   }
   .guide {
     flex-direction: row-reverse;
-    justify-content: center;
-    align-items: center;
-  }
-  .bubble {
-    align-self: center;
-    flex: 1;
-  }
-  .bubble::after {
-    display: none;
-  }
-  .digi {
-    height: 18dvh;
-  }
-  .card {
-    padding: var(--space-5);
-  }
-  .avatars {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-4);
   }
-  .avatars > * {
-    max-height: 22dvh;
+  .bubble {
+    flex: 1;
+    align-self: center;
   }
+  .bubble::after { display: none; }
+  .stage { --h: 20dvh; }
+  .codeStep { grid-template-columns: 1fr; }
+  .avatarGrid > * { max-height: 26dvh; }
 }

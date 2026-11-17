@@ -1,0 +1,15 @@
+.toggle {
+  display: grid;
+  place-items: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  border: 2px solid rgb(255 255 255 / 0.22);
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgb(7 61 75 / 0.75), rgb(7 61 75 / 0.55));
+  color: var(--color-white);
+  cursor: pointer;
+}
+
+.toggle[aria-pressed="false"] {
+  color: rgb(255 255 255 / 0.6);
+}

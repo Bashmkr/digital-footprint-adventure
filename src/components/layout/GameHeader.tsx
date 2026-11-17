@@ -1,17 +1,26 @@
 import { Emblem } from "@/components/game/Emblem";
-import { StarCounter } from "@/components/game/StarCounter";
 import { Wordmark } from "./Wordmark";
 import styles from "./GameHeader.module.css";
 
-/** Compact game HUD for the landing page: crest, wordmark, Cyber Stars 0/4. */
-export function GameHeader() {
+type GameHeaderProps = {
+  /** Shown before the crest (e.g. the Lobby's Leave button). */
+  start?: React.ReactNode;
+  /** Right-hand HUD items (Cyber Stars, step dots, player badge, sound). */
+  end?: React.ReactNode;
+};
+
+/** Compact game HUD bar shared by the student screens. */
+export function GameHeader({ start, end }: GameHeaderProps) {
   return (
     <div className={styles.bar}>
       <div className={styles.brand}>
+        {start}
         <Emblem size={40} />
-        <Wordmark size="sm" as="p" />
+        <span className={styles.wordmark}>
+          <Wordmark size="sm" as="p" />
+        </span>
       </div>
-      <StarCounter found={0} total={4} />
+      {end && <div className={styles.end}>{end}</div>}
     </div>
   );
 }

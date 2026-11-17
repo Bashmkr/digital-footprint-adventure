@@ -1,22 +1,54 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import { DigiPortal } from "@/components/characters/DigiPortal";
 import { SpeechBubble } from "@/components/characters/SpeechBubble";
+import { StarCounter } from "@/components/game/StarCounter";
 import { AdventureBackdrop } from "@/components/layout/AdventureBackdrop";
 import { GameHeader } from "@/components/layout/GameHeader";
 import { Wordmark } from "@/components/layout/Wordmark";
 import { WorldStrip } from "@/components/layout/WorldStrip";
 import { Button } from "@/components/ui/Button";
+import { SoundToggle } from "@/components/ui/SoundToggle";
+import type { DigiLineId } from "@/lib/digiLines";
+import { useSound } from "@/lib/sound";
 import styles from "./WelcomeScreen.module.css";
 
-const WELCOME_MESSAGE = "Hi, Cyber Explorer! Please help me find 4 Cyber Stars!";
+/** How long Digi's "locked world" hint stays before the welcome line returns. */
+const HINT_MS = 4000;
 
-/** Student welcome screen (Phase 1, screen 1): immersive adventure landing. */
+/** Student welcome screen: immersive adventure landing. */
 export function WelcomeScreen() {
+  const { say } = useSound();
+  const [line, setLine] = useState<DigiLineId>("welcome");
+  const [hintKey, setHintKey] = useState(0);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (timer.current) clearTimeout(timer.current);
+  }, []);
+
+  const showLockedHint = () => {
+    if (timer.current) clearTimeout(timer.current);
+    setLine("lockedWorld");
+    setHintKey((k) => k + 1);
+    say("lockedWorld");
+    timer.current = setTimeout(() => setLine("welcome"), HINT_MS);
+  };
+
   return (
     <div className={styles.page}>
       <AdventureBackdrop />
 
       <header className={styles.header}>
-        <GameHeader />
+        <GameHeader
+          end={
+            <>
+              <StarCounter found={0} total={4} />
+              <SoundToggle />
+            </>
+          }
+        />
       </header>
 
       <main className={styles.main}>
@@ -26,7 +58,13 @@ export function WelcomeScreen() {
               <p className={styles.welcome}>Welcome to</p>
               <Wordmark />
             </div>
-            <SpeechBubble text={WELCOME_MESSAGE} tail="right" speaker="Digi" className={styles.bubble} />
+            <SpeechBubble
+              key={line === "lockedWorld" ? `hint${hintKey}` : "welcome"}
+              line={line}
+              tail="right"
+              speaker="Digi"
+              className={styles.bubble}
+            />
             <Button href="/join" size="xl" icon="rocket" className={styles.cta}>
               Join Adventure
             </Button>
@@ -34,7 +72,7 @@ export function WelcomeScreen() {
           <DigiPortal className={styles.stage} />
         </section>
 
-        <WorldStrip />
+        <WorldStrip onLockedTap={showLockedHint} />
       </main>
     </div>
   );

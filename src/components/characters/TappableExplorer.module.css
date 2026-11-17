@@ -1,0 +1,61 @@
+.explorer {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: var(--radius-lg);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.explorer:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+.body {
+  display: block;
+  height: 100%;
+  transform-origin: 50% 100%;
+}
+
+.img {
+  width: auto;
+  height: 100%;
+  filter: drop-shadow(0 12px 18px rgb(4 30 38 / 0.45));
+}
+
+.hop { animation: hop 400ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+/* Lobby entrance: drop onto the pad with a small bounce */
+.enter { animation: drop 500ms cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+
+.sparks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.spark {
+  position: absolute;
+  animation: burst 500ms ease-out both;
+}
+
+@keyframes hop {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-8%); }
+  100% { transform: translateY(0); }
+}
+
+@keyframes drop {
+  0% { transform: translateY(-40%); opacity: 0; }
+  60% { transform: translateY(3%); opacity: 1; }
+  80% { transform: translateY(-2%); }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes burst {
+  0% { transform: scale(0.2); opacity: 0; }
+  40% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(0.6) translateY(-12px); opacity: 0; }
+}

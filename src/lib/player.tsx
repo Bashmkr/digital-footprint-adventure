@@ -1,7 +1,8 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import type { AvatarId } from "./assets";
+import { getAvatar, type AvatarId } from "./assets";
+import { isRoomCodeValid } from "./validation";
 
 /**
  * The student's join details, kept only in this browser tab (sessionStorage).
@@ -30,7 +31,9 @@ function readStoredPlayer(): Player | null {
     const raw = window.sessionStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<Player>;
-    if (parsed.roomCode && parsed.nickname && parsed.avatarId) return parsed as Player;
+    if (parsed.roomCode && isRoomCodeValid(parsed.roomCode) && parsed.nickname && getAvatar(parsed.avatarId)) {
+      return parsed as Player;
+    }
   } catch {
     // Storage can be blocked (private mode); the game still works for this page view.
   }

@@ -1,0 +1,93 @@
+.wrap {
+  position: absolute;
+  width: var(--portal);
+  height: var(--portal);
+}
+
+.orbit {
+  position: absolute;
+  inset: -12%;
+  border: 2px dashed rgb(0 206 250 / 0.35);
+  border-radius: 50%;
+  animation: spin 60s linear infinite;
+}
+
+.portal {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 6px var(--color-dark-teal),
+    0 0 50px 8px rgb(0 206 250 / 0.45),
+    0 0 120px 20px rgb(2 213 118 / 0.18);
+}
+
+.ring {
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    var(--color-cyan),
+    var(--color-bright-green),
+    var(--color-warm-yellow),
+    var(--color-coral),
+    var(--color-purple),
+    var(--color-cyan)
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 14px), #000 calc(100% - 13px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 14px), #000 calc(100% - 13px));
+  animation: spin 24s linear infinite;
+}
+
+.window {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 6px solid var(--color-white);
+  background: var(--color-deep-teal);
+}
+
+.world {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.15);
+}
+
+.window::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(60% 40% at 32% 18%, rgb(255 255 255 / 0.35), transparent 70%),
+    radial-gradient(farthest-side, transparent 62%, rgb(7 61 75 / 0.55) 100%);
+}
+
+.pad {
+  position: absolute;
+  width: var(--pad-w, 200px);
+  height: calc(var(--pad-w, 200px) * 0.22);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 206 250 / 0.9), rgb(0 206 250 / 0.35) 55%, rgb(3 101 107 / 0.9) 70%, var(--color-dark-teal) 100%);
+  border: 3px solid var(--color-cyan);
+  box-shadow: 0 0 30px 6px rgb(0 206 250 / 0.5), 0 10px 0 var(--color-dark-teal);
+}
+
+.pad::after {
+  content: "";
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  bottom: 100%;
+  height: calc(var(--pad-w, 200px) * 0.8);
+  background: linear-gradient(0deg, rgb(0 206 250 / 0.25), transparent);
+  clip-path: polygon(0 100%, 100% 100%, 85% 0, 15% 0);
+  pointer-events: none;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

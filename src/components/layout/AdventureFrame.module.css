@@ -1,0 +1,30 @@
+.page {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 2dvh, 28px);
+  min-height: 100dvh;
+  padding: clamp(12px, 2dvh, 24px) var(--edge-margin) clamp(16px, 3dvh, 36px);
+  padding-left: max(var(--edge-margin), env(safe-area-inset-left));
+  padding-right: max(var(--edge-margin), env(safe-area-inset-right));
+  overflow: hidden;
+  color: var(--text-inverse);
+  touch-action: manipulation;
+}
+
+.header {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  min-height: 0;
+}
