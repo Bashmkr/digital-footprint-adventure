@@ -1,0 +1,381 @@
+/*
+ * Island map. The artwork is shown untouched; every overlay is positioned in
+ * percentages of the picture inside .stage, which always keeps the picture's
+ * aspect ratio (it fits the space like "contain"), so overlays never drift.
+ */
+.viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Sized and placed by IslandMap (measured "contain" fit); absolute so the
+   page never grows with it */
+.stage {
+  --ring: #fecc56;
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  box-sizing: content-box;
+  border: var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 var(--edge-lg) 0 #031f27, var(--shadow-drop);
+  /* Keeps rounded corners on the art without clipping Digi's dialogue */
+  background: #31b7e4;
+}
+
+.art {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: calc(var(--radius-lg) - 3px);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Overlay layer: same box as the picture; its width is the unit (cqw) for sizes */
+.layer {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+}
+
+/* ---------- Gentle ambient motion (ocean glints, lit trail) ---------- */
+.fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: calc(var(--radius-lg) - 3px);
+}
+
+.glint {
+  position: absolute;
+  width: 1.3cqw;
+  height: 1.3cqw;
+  translate: -50% -50%;
+  background: #fff;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  opacity: 0;
+  animation: twinkle 6s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  0%, 70%, 100% { opacity: 0; transform: scale(0.4) rotate(0deg); }
+  80% { opacity: 0.9; transform: scale(1) rotate(20deg); }
+  90% { opacity: 0; transform: scale(0.6) rotate(40deg); }
+}
+
+/* A warm light under each painted footprint on finished crossings */
+.step {
+  position: absolute;
+  width: 3.6cqw;
+  height: 2.6cqw;
+  translate: -50% -50%;
+  border: max(3px, 0.28cqw) solid var(--ring);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgb(7 61 75 / 0.5);
+  animation: stepPulse 3s ease-in-out infinite;
+}
+
+.stepNew {
+  animation: stepIn 500ms ease-out both, stepPulse 3s ease-in-out 1.5s infinite;
+}
+
+@keyframes stepPulse {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes stepIn {
+  from { opacity: 0; transform: scale(0.3); }
+  to { opacity: 0.85; transform: none; }
+}
+
+/* ---------- Islands ---------- */
+.island {
+  position: absolute;
+}
+
+.lift {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: transform 180ms ease-out, filter 180ms ease-out;
+}
+
+/* Island-shaped copy of the art, lined up exactly over the original */
+.copy,
+.silhouette {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+}
+
+/* Ring light around the island to play next */
+.ring {
+  position: absolute;
+  inset: 0;
+  filter:
+    drop-shadow(4px 0 0 var(--ring)) drop-shadow(-4px 0 0 var(--ring))
+    drop-shadow(0 4px 0 var(--ring)) drop-shadow(0 -4px 0 var(--ring))
+    drop-shadow(0 0 1px #073d4b);
+  animation: ringPulse 2.4s ease-in-out infinite;
+}
+
+.silhouette {
+  background: var(--ring);
+}
+
+@keyframes ringPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+/* Locked: the island is greyed out and quiet */
+.locked .copy {
+  filter: grayscale(0.85) brightness(0.8) contrast(0.92);
+}
+
+/* Tap area: the island's own outline */
+.hit {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.locked .hit {
+  cursor: not-allowed;
+}
+
+/* Press: the island dips, like a pressed button */
+.island:has(.hit:active):not(.locked) .lift {
+  transform: translateY(0.8%) scale(0.99);
+  transition-duration: 60ms;
+}
+
+.island:has(.hit:focus-visible) .lift {
+  filter:
+    drop-shadow(4px 0 0 var(--color-cyan)) drop-shadow(-4px 0 0 var(--color-cyan))
+    drop-shadow(0 4px 0 var(--color-cyan)) drop-shadow(0 -4px 0 var(--color-cyan));
+}
+
+/* Hover (mouse only): the island lifts a little off the sea */
+@media (hover: hover) and (pointer: fine) {
+  .island:has(.hit:hover):not(.locked) .lift {
+    transform: translateY(-2.2%);
+    filter: drop-shadow(0 1.2cqw 0.8cqw rgb(4 30 38 / 0.35));
+  }
+  .island:has(.hit:hover).locked .lift {
+    transform: translateY(-0.8%);
+  }
+}
+
+/* Locked tap: a small "no" shake */
+.nudgeA .lift { animation: nudgeA 380ms ease-in-out; }
+.nudgeB .lift { animation: nudgeB 380ms ease-in-out; }
+
+@keyframes nudgeA {
+  0%, 100% { translate: 0; }
+  30% { translate: -1.2% 0; }
+  65% { translate: 1% 0; }
+}
+
+@keyframes nudgeB {
+  0%, 100% { translate: 0; }
+  30% { translate: -1.2% 0; }
+  65% { translate: 1% 0; }
+}
+
+/* ---------- Badges over the islands ---------- */
+.badge {
+  position: absolute;
+  width: clamp(44px, 4.6cqw, 76px);
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.badge svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 4px 0 rgb(4 30 38 / 0.35));
+}
+
+/* "Play here" marker on the current island, bobbing gently */
+.pin {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: var(--line);
+  border-radius: 50%;
+  background: var(--color-bright-green);
+  color: var(--color-dark-teal);
+  box-shadow: 0 var(--edge-sm) 0 var(--color-green-700), 0 var(--edge-sm) 0 3px var(--color-dark-teal);
+  animation: bob 1.6s ease-in-out infinite;
+}
+
+.play {
+  width: 42%;
+  height: 46%;
+  margin-left: 10%;
+  background: var(--color-dark-teal);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-18%); }
+}
+
+.done svg {
+  width: 100%;
+}
+
+.badgeNew .done {
+  display: block;
+  animation: starPop 700ms cubic-bezier(0.34, 1.56, 0.64, 1) 400ms both;
+}
+
+@keyframes starPop {
+  from { opacity: 0; transform: scale(0.2) rotate(-40deg); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Name plaques ---------- */
+.plaque {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  translate: -50% -50%;
+  padding: 0.18em 0.45em 0.18em 0.2em;
+  border: var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface-paper);
+  color: var(--color-dark-teal);
+  font-family: var(--font-heading);
+  font-size: clamp(20px, 1.45cqw, 26px);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 var(--edge-sm) 0 var(--surface-paper-edge), 0 var(--edge-sm) 0 3px var(--color-dark-teal);
+  transition: transform var(--motion-fast);
+}
+
+.alignRight {
+  translate: -100% -50%;
+}
+
+.alignLeft {
+  translate: 0 -50%;
+}
+
+.plaque:active {
+  transform: translateY(2px);
+}
+
+.number {
+  display: grid;
+  place-items: center;
+  width: 1.7em;
+  height: 1.7em;
+  border: 2px solid var(--color-dark-teal);
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--ink);
+  font-size: 0.9em;
+}
+
+.plaqueIcon {
+  display: grid;
+  place-items: center;
+}
+
+.plaqueIcon svg {
+  width: 1.3em;
+  height: auto;
+}
+
+.plaque_locked {
+  background: #e4eaec;
+  color: #4b6670;
+  box-shadow: 0 var(--edge-sm) 0 #c3cfd3, 0 var(--edge-sm) 0 3px var(--color-dark-teal);
+}
+
+.plaque_locked .number {
+  background: #8fa3aa;
+}
+
+.plaqueCurrent {
+  box-shadow: 0 var(--edge-sm) 0 var(--surface-paper-edge), 0 var(--edge-sm) 0 3px var(--color-dark-teal), 0 0 0 7px var(--ring);
+}
+
+/* ---------- Digi ---------- */
+.digi {
+  position: absolute;
+  height: 25%;
+  translate: -50% -100%;
+  transition: left 1.2s ease-in-out, top 1.2s ease-in-out;
+  z-index: 2;
+}
+
+.digiButton {
+  width: max-content;
+  height: 100%;
+}
+
+/* Digi's dialogue on the map */
+.bubble {
+  position: absolute;
+  z-index: 3;
+  width: clamp(260px, 25cqw, 400px);
+  max-width: none;
+}
+
+.bubble p {
+  font-size: clamp(20px, 1.45cqw, 24px);
+  line-height: 1.3;
+}
+
+/* Portrait iPads: the map fills the width; the dialogue sits under it */
+@media (orientation: portrait), (max-width: 899px) {
+  .stage .bubble {
+    left: 0 !important;
+    right: 0 !important;
+    top: calc(100% + 40px) !important;
+    bottom: auto !important;
+    width: auto;
+    margin: 0;
+  }
+  .stage .bubble::after {
+    display: none;
+  }
+  .digi {
+    height: 30%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glint,
+  .ring,
+  .pin,
+  .step {
+    animation: none;
+  }
+  .glint {
+    opacity: 0;
+  }
+  .digi {
+    transition: none;
+  }
+}

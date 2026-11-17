@@ -26,3 +26,15 @@ Speaker buttons and the sound on/off toggle appear by themselves once at least o
 | starTap | 12-star-tap.mp3 | We'll find the stars together! |
 | tapWonder | 13-tap-wonder.mp3 | Hmm... where could the stars be? |
 | explorerTap | 14-explorer-tap.mp3 | What a great explorer! |
+| mapStart | 15-map-start.mp3 | Tap Footprint Forest to start our adventure! |
+| mapNext | 16-map-next.mp3 | You did it! A new island is open! |
+| mapAllDone | 17-map-all-done.mp3 | You found all 4 Cyber Stars! You are a Cyber Hero! |
+| mapTap | 18-map-tap.mp3 | Which island shall we visit? |
+| lockedCastle | 19-locked-castle.mp3 | Finish Footprint Forest first. Then the castle opens! |
+| lockedMountain | 20-locked-mountain.mp3 | Finish Privacy Castle first. Then we can climb the mountain! |
+| lockedIsland | 21-locked-island.mp3 | Finish Password Mountain first. Then we can sail to the island! |
+| introForest | 22-intro-forest.mp3 | Everything we do online leaves footprints. Let's find them! |
+| introCastle | 23-intro-castle.mp3 | This castle keeps secrets safe. Let's learn what to share! |
+| introMountain | 24-intro-mountain.mp3 | A strong password is like a strong door. Let's make one! |
+| introIsland | 25-intro-island.mp3 | Cyber Heroes leave kind footprints. Let's be heroes! |
+| missionSoon | 26-mission-soon.mp3 | This mission is coming soon. Let's go back to the map! |

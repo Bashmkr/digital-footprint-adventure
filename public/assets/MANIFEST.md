@@ -18,5 +18,7 @@ Original uploads are untouched. Each processed file maps to its original below.
 | `backgrounds/privacy-castle-{2752,1920,1366,640}.webp, -1920.jpg` | `World Background/Privacy Castle.jpg` | re-encoded only |
 | `backgrounds/password-mountain-{2752,1920,1366,640}.webp, -1920.jpg` | `World Background/Password Mountain.jpg` | 2% edge crop to remove baked-in rounded corners, then re-encoded |
 | `backgrounds/cyber-hero-island-{2752,1920,1366,640}.webp, -1920.jpg` | `World Background/Cyber Hero Island.jpg` | re-encoded only |
+| `map/world-map-{1672,1280,640}.webp, -1672.jpg` | `World Map/digital-footprint-world-map.png` (1672×941) | re-encoded (and resized for the smaller copies), same aspect ratio; the art itself is unchanged |
+| `map/masks/{footprint-forest,privacy-castle,password-mountain,cyber-hero-island}.png` | `World Map/digital-footprint-world-map.png` | island-shaped alpha masks traced from the map (sea removed by colour, holes filled, 3px grow, soft edge), cropped to each island's box. Used only to shape the hover lift, ring light and locked grey look |
 
 `Leo Robot/Gemini_Generated_Image_a6e62sa6e62sa6e6.jpg` (Digi reference sheet) is reference only and was not processed.

@@ -7,6 +7,7 @@ import "@fontsource/nunito-sans/700.css";
 import "@fontsource/nunito-sans/800.css";
 import "./globals.css";
 import { PlayerProvider } from "@/lib/player";
+import { ProgressProvider } from "@/lib/progress";
 import { SoundProvider } from "@/lib/sound";
 
 export const metadata: Metadata = {
@@ -26,7 +27,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" dir="ltr">
       <body>
         <SoundProvider>
-          <PlayerProvider>{children}</PlayerProvider>
+          <PlayerProvider>
+            <ProgressProvider>{children}</ProgressProvider>
+          </PlayerProvider>
         </SoundProvider>
       </body>
     </html>

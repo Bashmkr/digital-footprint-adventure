@@ -1,0 +1,121 @@
+"use client";
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { WORLDS, type WorldId } from "./assets";
+import { usePlayer } from "./player";
+
+/**
+ * Adventure progress for this student, kept with their join details in this
+ * browser tab (sessionStorage). Visual phase only: when the backend arrives,
+ * the same shape can be loaded from and saved to the classroom session.
+ *
+ * Rules: World 1 is open from the start. Each world opens when the one before it
+ * is finished. Every finished world earns one Cyber Star.
+ */
+export type WorldState = "locked" | "ready" | "completed";
+
+type ProgressContextValue = {
+  /** Finished worlds, in adventure order. */
+  completed: readonly WorldId[];
+  /** False until this student's saved progress has been read. */
+  loaded: boolean;
+  stars: number;
+  stateOf: (id: WorldId) => WorldState;
+  /** The world the student should play next (null when all four are finished). */
+  current: WorldId | null;
+  /** The world finished most recently in this tab (to celebrate on the map once). */
+  justCompleted: WorldId | null;
+  completeWorld: (id: WorldId) => void;
+  clearJustCompleted: () => void;
+};
+
+const STORAGE_KEY = "dfa.progress";
+const ORDER = WORLDS.map((w) => w.id);
+
+const ProgressContext = createContext<ProgressContextValue | null>(null);
+
+type Stored = { owner: string; completed: WorldId[] };
+
+const ownerOf = (p: { roomCode: string; nickname: string } | null) => (p ? `${p.roomCode}:${p.nickname}` : "");
+
+export function ProgressProvider({ children }: { children: React.ReactNode }) {
+  const { player, ready } = usePlayer();
+  const owner = ownerOf(player);
+  const [completed, setCompleted] = useState<WorldId[]>([]);
+  const [justCompleted, setJustCompleted] = useState<WorldId | null>(null);
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
+
+  // Load progress for this student; a different student (or no student) starts fresh.
+  useEffect(() => {
+    if (!ready) return;
+    let next: WorldId[] = [];
+    try {
+      const raw = window.sessionStorage.getItem(STORAGE_KEY);
+      const stored = raw ? (JSON.parse(raw) as Stored) : null;
+      if (stored && stored.owner === owner && Array.isArray(stored.completed)) {
+        next = ORDER.filter((id) => stored.completed.includes(id));
+      }
+    } catch {
+      // Storage blocked: progress lives in memory only.
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setCompleted(next);
+    setLoadedFor(owner);
+  }, [ready, owner]);
+
+  const save = useCallback(
+    (list: WorldId[]) => {
+      try {
+        if (owner) window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ owner, completed: list } satisfies Stored));
+        else window.sessionStorage.removeItem(STORAGE_KEY);
+      } catch {
+        // Ignore.
+      }
+    },
+    [owner],
+  );
+
+  const stateOf = useCallback(
+    (id: WorldId): WorldState => {
+      if (completed.includes(id)) return "completed";
+      const i = ORDER.indexOf(id);
+      return i === 0 || completed.includes(ORDER[i - 1]) ? "ready" : "locked";
+    },
+    [completed],
+  );
+
+  const completeWorld = useCallback(
+    (id: WorldId) => {
+      setCompleted((prev) => {
+        if (prev.includes(id)) return prev;
+        const next = ORDER.filter((w) => w === id || prev.includes(w));
+        save(next);
+        return next;
+      });
+      setJustCompleted(id);
+    },
+    [save],
+  );
+
+  const value = useMemo<ProgressContextValue>(() => {
+    const current = ORDER.find((id) => stateOf(id) === "ready") ?? null;
+    return {
+      completed,
+      loaded: ready && loadedFor === owner,
+      stars: completed.length,
+      stateOf,
+      current,
+      justCompleted,
+      completeWorld,
+      clearJustCompleted: () => setJustCompleted(null),
+    };
+  }, [completed, ready, loadedFor, owner, stateOf, justCompleted, completeWorld]);
+
+  return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;
+}
+
+export function useProgress(): ProgressContextValue {
+  const ctx = useContext(ProgressContext);
+  if (!ctx) throw new Error("useProgress must be used inside <ProgressProvider>");
+  return ctx;
+}

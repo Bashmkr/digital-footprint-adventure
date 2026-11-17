@@ -1,0 +1,74 @@
+.back {
+  white-space: nowrap;
+}
+
+.layout {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 3vw, 48px);
+  width: 100%;
+  max-width: 1040px;
+  padding: clamp(20px, 2.6vw, 40px);
+  border: var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-paper);
+  color: var(--text-primary);
+  box-shadow: 0 var(--edge-lg) 0 var(--surface-paper-edge), 0 var(--edge-lg) 0 3px var(--color-dark-teal), var(--shadow-drop);
+}
+
+.digi {
+  flex: none;
+  height: min(36dvh, 320px);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.kicker {
+  margin: 0;
+  font-size: 20px;
+  font-weight: var(--weight-heavy);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--color-deep-teal);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(36px, 2vw + 14px, 52px);
+  font-weight: 600;
+  line-height: 1.05;
+  color: var(--text-brand);
+}
+
+.bubble {
+  max-width: none;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--target-gap);
+}
+
+@media (orientation: portrait), (max-width: 899px) {
+  .card {
+    flex-direction: column;
+    text-align: left;
+  }
+  .bubble::after {
+    display: none;
+  }
+}

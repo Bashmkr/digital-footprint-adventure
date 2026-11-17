@@ -20,7 +20,19 @@ export type DigiLineId =
   | "tapReady"
   | "starTap"
   | "tapWonder"
-  | "explorerTap";
+  | "explorerTap"
+  | "mapStart"
+  | "mapNext"
+  | "mapAllDone"
+  | "mapTap"
+  | "lockedCastle"
+  | "lockedMountain"
+  | "lockedIsland"
+  | "introForest"
+  | "introCastle"
+  | "introMountain"
+  | "introIsland"
+  | "missionSoon";
 
 /**
  * Digi's expression states. Each one shows an approved squirrel pose plus a
@@ -45,6 +57,18 @@ export const DIGI_LINES: Record<DigiLineId, DigiLine> = {
   starTap: { text: "We'll find the stars together!", file: "12-star-tap.mp3", mood: "excited" },
   tapWonder: { text: "Hmm... where could the stars be?", file: "13-tap-wonder.mp3", mood: "thinking" },
   explorerTap: { text: "What a great explorer!", file: "14-explorer-tap.mp3", mood: "happy" },
+  mapStart: { text: "Tap Footprint Forest to start our adventure!", file: "15-map-start.mp3", mood: "excited" },
+  mapNext: { text: "You did it! A new island is open!", file: "16-map-next.mp3", mood: "celebrating" },
+  mapAllDone: { text: "You found all 4 Cyber Stars! You are a Cyber Hero!", file: "17-map-all-done.mp3", mood: "celebrating" },
+  mapTap: { text: "Which island shall we visit?", file: "18-map-tap.mp3", mood: "happy" },
+  lockedCastle: { text: "Finish Footprint Forest first. Then the castle opens!", file: "19-locked-castle.mp3", mood: "thinking" },
+  lockedMountain: { text: "Finish Privacy Castle first. Then we can climb the mountain!", file: "20-locked-mountain.mp3", mood: "thinking" },
+  lockedIsland: { text: "Finish Password Mountain first. Then we can sail to the island!", file: "21-locked-island.mp3", mood: "thinking" },
+  introForest: { text: "Everything we do online leaves footprints. Let's find them!", file: "22-intro-forest.mp3", mood: "excited" },
+  introCastle: { text: "This castle keeps secrets safe. Let's learn what to share!", file: "23-intro-castle.mp3", mood: "happy" },
+  introMountain: { text: "A strong password is like a strong door. Let's make one!", file: "24-intro-mountain.mp3", mood: "encouraging" },
+  introIsland: { text: "Cyber Heroes leave kind footprints. Let's be heroes!", file: "25-intro-island.mp3", mood: "excited" },
+  missionSoon: { text: "This mission is coming soon. Let's go back to the map!", file: "26-mission-soon.mp3", mood: "thinking" },
 };
 
 /** Lines whose MP3 file has been added. Empty until Digi's voice is recorded. */

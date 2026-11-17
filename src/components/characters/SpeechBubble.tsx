@@ -11,6 +11,7 @@ type SpeechBubbleProps = {
   /** Optional name tag on the bubble, e.g. "Digi". */
   speaker?: string;
   className?: string;
+  style?: React.CSSProperties;
 };
 
 /**
@@ -18,9 +19,9 @@ type SpeechBubbleProps = {
  * Digi's nameplate and portrait, like a game conversation box. The text is always shown;
  * a speaker button appears only when the line has a recorded clip.
  */
-export function SpeechBubble({ line, tail = "left", speaker, className }: SpeechBubbleProps) {
+export function SpeechBubble({ line, tail = "left", speaker, className, style }: SpeechBubbleProps) {
   return (
-    <div className={[styles.bubble, styles[tail], speaker ? styles.named : "", className ?? ""].join(" ")} aria-live="polite">
+    <div className={[styles.bubble, styles[tail], speaker ? styles.named : "", className ?? ""].join(" ")} aria-live="polite" style={style}>
       {speaker && (
         <span className={styles.nameTag}>
           {speaker === "Digi" && (

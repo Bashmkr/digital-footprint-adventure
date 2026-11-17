@@ -33,8 +33,31 @@ Other checks: `npm run lint` and `npm run typecheck`.
 | `/join` | Join | Step 1: 6-digit room code on a large number keypad (a physical keyboard and paste also work). Step 2: name. Step 3: explorer. Then **Join Game** |
 | `/join?room=482913` | Join from a room link | Skips the keypad and starts at the name step, with a "Change room" button. A broken link shows the keypad with a friendly message |
 | `/lobby` | Lobby | Digi and the chosen explorer by the Footprint Forest portal ("Next stop"). Tap Digi, the explorer or the stars for short reactions. Shows the room, the status steps (joined → waiting for your teacher → adventure starts) and "Your crew" with empty seats. **Leave** asks for confirmation |
+| `/map` | Island map | The uploaded map artwork with four tappable islands. The open island has a yellow ring light, a play marker and Digi next to it. Locked islands are grey with a lock (tap: Digi says which world to finish first). Finished islands show a star, and the footprints between finished islands light up |
+| `/world/<world>` | World Introduction | The world's own artwork, "World 01", the title, Digi's welcome, one learning goal, three topics, **Start Mission** and **Back to Map**. A locked world's link sends you back to the map |
+| `/world/<world>/mission` | Mission (coming soon) | Placeholder until the missions are built. In preview mode it also has **Finish mission (preview)** |
 
-Join details are kept only in the browser tab (`sessionStorage`). Opening `/lobby` without joining sends the student to `/join`.
+World ids: `footprint-forest`, `privacy-castle`, `password-mountain`, `cyber-hero-island`.
+
+Join details and progress are kept only in the browser tab (`sessionStorage`). Opening `/lobby`, `/map` or a world without joining sends the student to `/join`.
+
+### Preview mode (for teachers and testing)
+
+Add `?preview=1` to any link (for example `/lobby?preview=1`). It stays on for that browser tab, and `?preview=0` turns it off. Students never see these buttons.
+
+- The Lobby shows **Teacher started (preview)** in the corner, which opens the map. Later, the teacher's real Start button will do this.
+- The mission screen shows **Finish mission (preview)**. It marks the world finished, adds a Cyber Star and unlocks the next island.
+
+## Island map: artwork and logic are separate
+
+- **The artwork** lives in `public/assets/map/`: web copies of the uploaded map, plus one island-shaped mask per island in `masks/`. The original upload is untouched in `World Map/digital-footprint-world-map.png` in the project files.
+- **`src/lib/mapArt.ts`** is the only file that knows the picture. It holds the image size and, for each island: its box, its tap outline, and where the name plaque, the lock or star, Digi and his dialogue go. It also holds the painted footprint trail and the sea glints. All positions are percentages of the picture.
+- **The map logic** (`src/components/map/IslandMap.tsx`, `src/lib/progress.tsx`) never mentions pixels. To use new map art, replace the image files and masks and update the numbers in `mapArt.ts`. Nothing else changes.
+- The map always keeps the picture's shape and fits the screen like "contain". All overlays sit in a layer exactly the size of the picture, so they stay on their island at every screen size. The tests check this to within 1px.
+- **Progress rules** (`src/lib/progress.tsx`):
+  - World 1 is open from the start.
+  - Each world opens when the one before it is finished.
+  - Each finished world gives one Cyber Star.
 
 ## Digi, the digital squirrel
 
@@ -77,10 +100,12 @@ All of Digi's lines are always shown as text. Recorded audio can be added later 
 | Room link `/join?room=…` | Works | QR images, generated in the teacher dashboard |
 | Name and explorer choice | Works (kept in the tab) | Saving the player to the room |
 | Lobby, Digi and explorer taps, Leave dialog | Works | Filling "Your crew" with real classmates |
-| "Waiting for your teacher" | Shown | Teacher pressing Start to move everyone into World 1 |
-| World states (ready / locked / completed style) | Shown on the landing | Unlocking worlds and saving found stars |
-| Cyber Stars 0/4 | Shown | Real star count per student |
-| Digi recorded voice | System ready, no clips yet | Only the 14 audio files |
+| "Waiting for your teacher" | Shown (preview button opens the map) | Teacher pressing Start to move everyone to the map |
+| Island map: taps, locks, stars, trail, Digi | Works | — |
+| World Introduction screens | Works | — |
+| Missions | "Coming soon" screen | Built in the next phase |
+| Progress: locked / open / finished, Cyber Stars | Works in the tab (preview finishes a world) | Saving progress per student, and the teacher moving the class on |
+| Digi recorded voice | System ready, no clips yet | Only the 26 audio files |
 
 ## Project structure
 
@@ -89,27 +114,33 @@ public/audio/digi/        place for Digi's recorded clips (see README there)
 public/assets/            processed copies of the approved images (see MANIFEST.md)
   characters/             transparent WebP cut-outs (512 / 1024 wide)
   backgrounds/            world backgrounds (640 / 1366 / 1920 / 2752 WebP + 1920 JPEG)
+  map/                    island map (640 / 1280 / 1672 WebP + 1672 JPEG) and masks/ (one per island)
 src/
-  app/                    Next.js routes: /, /join, /lobby; global CSS; fonts
+  app/                    Next.js routes: /, /join, /lobby, /map, /world/[worldId], /world/[worldId]/mission
   styles/tokens.css       design tokens (colours, type, spacing, radius, elevation, motion)
   lib/
     assets.ts             registry of Digi, the 4 avatars and the 4 worlds
     player.tsx            join details (React context + sessionStorage)
     validation.ts         room code (6 digits) and nickname rules
     roomLink.ts           room link builder / reader (QR-ready)
-    digiLines.ts          Digi's 12 lines and their audio file names
+    digiLines.ts          Digi's 26 lines and their audio file names
     sound.tsx             optional recorded-voice player (off until clips exist)
+    mapArt.ts             the island map artwork and every position on it (swap art here)
+    progress.tsx          locked / open / finished worlds and Cyber Stars (sessionStorage)
+    worldContent.ts       each world's learning goal, topics and Digi lines
+    preview.ts            ?preview=1 test mode
   components/
     ui/                   Button, Icon, Dialog, SpeakerButton, SoundToggle, TextField
     game/                 NumberKeypad, CodeSlots, PortalRing, CyberStar, LockBadge, StarCounter
     characters/           Digi, TappableDigi, TappableExplorer, LobbyStage, SpeechBubble, headshots, PlayerBadge
     layout/               AdventureFrame, AdventureBackdrop, GameHeader, Wordmark, WorldStrip, StepDots
-    screens/              WelcomeScreen, JoinScreen, LobbyScreen
+    map/                  IslandMap (islands, plaques, locks, stars, trail, Digi)
+    screens/              WelcomeScreen, JoinScreen, LobbyScreen, MapScreen, WorldIntroScreen, MissionSoonScreen
 ```
 
 ## Fonts and icons
 
-- Fredoka (headings, buttons) and Nunito (body) are self-hosted through `@fontsource`, so they work on school networks that block Google Fonts.
+- Fredoka (titles) and Nunito Sans (body, dialogue, buttons) are self-hosted through `@fontsource`, so they work on school networks that block Google Fonts.
 - Interface icons are Material Symbols Rounded (weight 600). Only the icons in use are bundled, in `src/components/ui/iconPaths.ts`.
 
 ## Supabase

@@ -17,6 +17,7 @@ import { SoundToggle } from "@/components/ui/SoundToggle";
 import { getAvatar } from "@/lib/assets";
 import { DIGI_LINES, DIGI_TAP_LINES, type DigiLineId } from "@/lib/digiLines";
 import { usePlayer } from "@/lib/player";
+import { usePreview } from "@/lib/preview";
 import { useSound } from "@/lib/sound";
 import { formatRoomCode } from "@/lib/validation";
 import styles from "./LobbyScreen.module.css";
@@ -35,6 +36,7 @@ export function LobbyScreen() {
   const router = useRouter();
   const { player, ready, leave } = usePlayer();
   const { say, stop } = useSound();
+  const preview = usePreview();
   const avatar = getAvatar(player?.avatarId);
   const leaving = useRef(false);
   const greeted = useRef(false);
@@ -162,6 +164,13 @@ export function LobbyScreen() {
           </div>
         </section>
       </div>
+
+      {preview && (
+        // Test only (?preview=1): stands in for the teacher's Start button until the backend exists.
+        <Button icon="rocket" onClick={() => router.push("/map")} className={styles.previewStart}>
+          Teacher started (preview)
+        </Button>
+      )}
 
       <Dialog
         open={confirmLeave}

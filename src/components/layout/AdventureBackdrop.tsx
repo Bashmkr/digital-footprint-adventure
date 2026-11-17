@@ -30,24 +30,40 @@ function Footprint({ x, y, r, left }: (typeof STEPS)[number]) {
  * characters read clearly, a light paper grain and a faint footprint trail.
  * Nothing moves.
  */
-export function AdventureBackdrop() {
+export type BackdropScene = { src: string; srcSet: string; position?: string };
+
+type AdventureBackdropProps = {
+  /** Artwork to show (default: Footprint Forest). */
+  scene?: BackdropScene;
+  /**
+   * "dusk": blurred and tinted, for screens with lots of UI (default).
+   * "clear": the world in full colour, for World Introduction screens.
+   */
+  variant?: "dusk" | "clear";
+};
+
+export function AdventureBackdrop({ scene, variant = "dusk" }: AdventureBackdropProps) {
   const forest = WORLDS[0];
+  const art = scene ?? { src: forest.medium, srcSet: `${forest.thumb} 640w, ${forest.medium} 1366w`, position: "50% 70%" };
+  const clear = variant === "clear";
   return (
-    <div className={styles.backdrop} aria-hidden="true">
+    <div className={[styles.backdrop, clear ? styles.clear : ""].join(" ")} aria-hidden="true">
       <img
         className={styles.scene}
-        src={forest.medium}
-        srcSet={`${forest.thumb} 640w, ${forest.medium} 1366w`}
-        sizes="60vw"
+        src={art.src}
+        srcSet={art.srcSet}
+        sizes={clear ? "100vw" : "60vw"}
         alt=""
-        style={{ objectPosition: "50% 70%" }}
+        style={{ objectPosition: art.position ?? "50% 50%" }}
       />
       <div className={styles.tint} />
-      <svg className={styles.trail} viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice">
-        {STEPS.map((s, i) => (
-          <Footprint key={i} {...s} />
-        ))}
-      </svg>
+      {!clear && !scene && (
+        <svg className={styles.trail} viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice">
+          {STEPS.map((s, i) => (
+            <Footprint key={i} {...s} />
+          ))}
+        </svg>
+      )}
       <div className={styles.grain} />
     </div>
   );

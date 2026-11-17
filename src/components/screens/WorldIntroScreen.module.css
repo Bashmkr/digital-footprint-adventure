@@ -1,0 +1,177 @@
+.back {
+  white-space: nowrap;
+}
+
+/* Digi on the left in the world, the mission card on the right */
+.layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(400px, 560px);
+  align-items: end;
+  gap: clamp(16px, 3vw, 56px);
+  min-height: 0;
+}
+
+.guide {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  min-height: 0;
+  align-self: stretch;
+  justify-content: flex-end;
+}
+
+.bubble {
+  max-width: 460px;
+}
+
+.stand {
+  height: min(44dvh, 420px);
+  padding-left: clamp(16px, 4vw, 72px);
+}
+
+.digi {
+  width: max-content;
+  height: 100%;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  align-self: center;
+  padding: clamp(20px, 2.4vw, 36px);
+  border: var(--line);
+  border-top: 10px solid var(--accent);
+  border-radius: var(--radius-lg);
+  background: var(--surface-paper);
+  color: var(--text-primary);
+  box-shadow: 0 var(--edge-lg) 0 var(--surface-paper-edge), 0 var(--edge-lg) 0 3px var(--color-dark-teal), var(--shadow-drop);
+}
+
+.kicker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.worldNo {
+  padding: 6px 14px;
+  border: 2px solid var(--color-dark-teal);
+  border-radius: var(--radius-pill);
+  background: var(--color-dark-teal);
+  color: var(--color-white);
+  font-family: var(--font-body);
+  font-size: 20px;
+  font-weight: var(--weight-heavy);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.found {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 20px;
+  font-weight: var(--weight-bold);
+  color: var(--color-deep-teal);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(40px, 2.6vw + 14px, 56px);
+  font-weight: 600;
+  line-height: 1.05;
+  color: var(--text-brand);
+}
+
+.objective {
+  margin: 0;
+  font-size: var(--font-size-instruction);
+  font-weight: var(--weight-medium);
+  line-height: 1.35;
+}
+
+.learnTitle {
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-body);
+  font-size: 20px;
+  font-weight: var(--weight-heavy);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--color-deep-teal);
+}
+
+.topics {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-body);
+  font-weight: var(--weight-regular);
+}
+
+.topics li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.topics svg {
+  flex: none;
+}
+
+.start {
+  align-self: stretch;
+}
+
+/* Short laptop screens: a tighter card */
+@media (max-height: 760px) and (orientation: landscape) {
+  .card {
+    gap: 8px;
+  }
+  .title {
+    font-size: 40px;
+  }
+  .topics {
+    gap: 4px;
+    margin-bottom: var(--space-2);
+  }
+  .stand {
+    height: min(40dvh, 320px);
+  }
+}
+
+/* Portrait iPads: Digi and his line on top, the card below */
+@media (orientation: portrait), (max-width: 899px) {
+  .layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+    align-items: stretch;
+  }
+  .guide {
+    flex-direction: row-reverse;
+    align-items: flex-end;
+    justify-content: flex-end;
+  }
+  .bubble {
+    flex: 1;
+    align-self: center;
+  }
+  .bubble::after {
+    display: none;
+  }
+  .stand {
+    height: min(30dvh, 360px);
+    padding-left: 0;
+  }
+  .card {
+    align-self: end;
+  }
+}

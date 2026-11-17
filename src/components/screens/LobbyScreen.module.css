@@ -323,3 +323,12 @@
     margin-top: var(--space-1);
   }
 }
+
+/* Preview mode only (?preview=1): stands in for the teacher's Start button.
+   Floats in the corner so the real Lobby layout stays exactly as students see it. */
+.previewStart {
+  position: fixed;
+  right: max(var(--edge-margin), env(safe-area-inset-right));
+  bottom: 16px;
+  z-index: 10;
+}
