@@ -1,0 +1,10 @@
+.headshot {
+  flex: none;
+  display: inline-block;
+  border: 3px solid var(--color-white);
+  border-radius: 50%;
+  background-color: var(--color-cyan-100);
+  background-repeat: no-repeat;
+  background-size: 230% auto;
+  box-shadow: 0 0 0 2px var(--color-dark-teal-20), 0 4px 10px rgb(7 61 75 / 0.25);
+}

@@ -1,0 +1,23 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--target-min);
+  padding: var(--space-1) var(--space-5) var(--space-1) var(--space-1);
+  border: var(--outline-width) solid var(--color-dark-teal-20);
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface-glass);
+  box-shadow: var(--shadow-soft);
+}
+
+.name {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-player-name);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--text-primary);
+  max-width: 12ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

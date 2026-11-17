@@ -1,0 +1,39 @@
+/* Design system §7.14 — 64px cyan circle with a dark teal speaker icon. */
+.speaker {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  margin-bottom: 6px;
+  border: var(--outline-width) solid var(--stroke-outline);
+  border-radius: 50%;
+  background: var(--color-cyan);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-cyan) 85%, white) 0%, var(--color-cyan) 100%);
+  color: var(--color-dark-teal);
+  cursor: pointer;
+  box-shadow: var(--highlight-top), 0 6px 0 var(--color-cyan-700);
+  transition: transform var(--motion-fast), box-shadow var(--motion-fast);
+}
+
+.speaker:hover {
+  transform: translateY(-2px);
+}
+
+.speaker:active {
+  transform: translateY(4px);
+  box-shadow: var(--highlight-top), 0 2px 0 var(--color-cyan-700);
+}
+
+.speaker:focus-visible {
+  box-shadow: var(--highlight-top), 0 6px 0 var(--color-cyan-700), var(--focus-ring);
+}
+
+.speaking {
+  animation: ring 1.2s ease-out infinite;
+}
+
+@keyframes ring {
+  0% { box-shadow: var(--highlight-top), 0 6px 0 var(--color-cyan-700), 0 0 0 0 rgb(0 206 250 / 0.55); }
+  100% { box-shadow: var(--highlight-top), 0 6px 0 var(--color-cyan-700), 0 0 0 14px rgb(0 206 250 / 0); }
+}

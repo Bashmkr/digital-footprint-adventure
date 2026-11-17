@@ -1,0 +1,45 @@
+.bubble {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  max-width: 520px;
+  padding: var(--space-5) var(--space-5) var(--space-4) var(--space-6);
+  border: var(--outline-width) solid var(--stroke-outline);
+  border-radius: var(--radius-lg);
+  background: var(--color-white);
+  box-shadow: var(--elev-card);
+}
+
+.text {
+  flex: 1;
+  font-family: var(--font-body);
+  font-size: var(--font-size-instruction);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text-primary);
+}
+
+/* Tail: a rotated square with the same outline */
+.bubble::after {
+  content: "";
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  background: var(--color-white);
+  border: var(--outline-width) solid var(--stroke-outline);
+  border-top: 0;
+  border-right: 0;
+}
+
+.left::after {
+  left: -15px;
+  top: 50%;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.bottom::after {
+  left: 64px;
+  bottom: -15px;
+  transform: rotate(-45deg);
+}

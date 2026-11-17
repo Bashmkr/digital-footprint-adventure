@@ -1,0 +1,42 @@
+.shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding: var(--space-5) var(--edge-margin) var(--space-5);
+  padding-left: max(var(--edge-margin), env(safe-area-inset-left));
+  padding-right: max(var(--edge-margin), env(safe-area-inset-right));
+  padding-bottom: max(var(--space-5), env(safe-area-inset-bottom));
+  background: var(--bg-primary);
+  color: var(--text-inverse);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Soft palette glows for depth; no extra artwork. */
+.glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 50% at 85% 10%, rgb(0 206 250 / 0.22), transparent 70%),
+    radial-gradient(50% 45% at 10% 95%, rgb(2 213 118 / 0.18), transparent 70%),
+    radial-gradient(30% 30% at 50% 50%, rgb(255 255 255 / 0.05), transparent 70%);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--target-min);
+}
+
+.main {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}

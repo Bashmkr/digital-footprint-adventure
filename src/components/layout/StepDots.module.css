@@ -1,0 +1,36 @@
+.dots {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dot {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: var(--outline-width) solid var(--color-dark-teal-20);
+  border-radius: 50%;
+  background: var(--color-white);
+  color: var(--text-secondary);
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 600;
+  transition: background var(--motion-base), border-color var(--motion-base), transform var(--motion-base);
+}
+
+.current {
+  border-color: var(--color-dark-teal);
+  background: var(--color-cyan);
+  color: var(--color-dark-teal);
+  transform: scale(1.12);
+}
+
+.done {
+  border-color: var(--color-dark-teal);
+  background: var(--color-bright-green);
+  color: var(--color-dark-teal);
+}

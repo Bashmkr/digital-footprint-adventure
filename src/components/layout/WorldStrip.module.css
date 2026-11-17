@@ -1,0 +1,72 @@
+.strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.world {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border: var(--outline-width) solid var(--color-white);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--color-dark-teal);
+  box-shadow: 0 6px 0 rgb(0 0 0 / 0.18), var(--shadow-soft);
+}
+
+.thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.name {
+  position: absolute;
+  left: var(--space-2);
+  right: var(--space-2);
+  bottom: var(--space-2);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface-glass);
+  color: var(--text-primary);
+  font-family: var(--font-heading);
+  font-size: clamp(15px, 0.6vw + 9px, 20px);
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.number {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--color-dark-teal);
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--color-dark-teal);
+  font-size: 16px;
+}
+
+/* Castle accent is purple, so its number is white for contrast (§4.5). */
+.world:nth-child(2) .number {
+  color: var(--color-white);
+}
+
+@media (max-width: 899px) {
+  .strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .world {
+    aspect-ratio: 2.3 / 1;
+  }
+}

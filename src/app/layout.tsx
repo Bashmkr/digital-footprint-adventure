@@ -1,0 +1,31 @@
+import type { Metadata, Viewport } from "next";
+import "@fontsource/fredoka/500.css";
+import "@fontsource/fredoka/600.css";
+import "@fontsource/fredoka/700.css";
+import "@fontsource/nunito/600.css";
+import "@fontsource/nunito/700.css";
+import "@fontsource/nunito/800.css";
+import "./globals.css";
+import { PlayerProvider } from "@/lib/player";
+
+export const metadata: Metadata = {
+  title: "Digital Footprint Adventure",
+  description: "Help Digi find 4 Cyber Stars in a safe, friendly digital adventure for Grades 1–3.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#073D4B",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" dir="ltr">
+      <body>
+        <PlayerProvider>{children}</PlayerProvider>
+      </body>
+    </html>
+  );
+}

@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+npm-debug.log*
+# Local environment files hold project settings; never commit them.
+.env
+.env*.local
+.env.production

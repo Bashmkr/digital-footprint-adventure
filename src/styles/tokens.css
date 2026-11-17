@@ -1,0 +1,125 @@
+/*
+ * Digital Footprint Adventure design tokens.
+ * Source of truth: DIGITAL_FOOTPRINT_DESIGN_SYSTEM.md v2.0 (§4–§6).
+ * Only the 8 approved brand colours, plus tints mixed from them, are used.
+ */
+:root {
+  /* §4.1 Brand palette */
+  --color-deep-teal: #03656b;
+  --color-bright-green: #02d576;
+  --color-cyan: #00cefa;
+  --color-warm-yellow: #fecc56;
+  --color-coral: #ff7449;
+  --color-purple: #844fc7;
+  --color-white: #ffffff;
+  --color-dark-teal: #073d4b;
+
+  /* §4.2 Derived tints */
+  --color-deep-teal-700: #024c51;
+  --color-green-700: #01a85d;
+  --color-yellow-700: #e0a93a;
+  --color-cyan-700: #00a3c7;
+  --color-green-100: #e6fbf1;
+  --color-cyan-100: #e5faff;
+  --color-yellow-100: #fff7e6;
+  --color-coral-100: #fff1ec;
+  --color-purple-100: #f3edfa;
+  --color-dark-teal-60: rgb(7 61 75 / 0.6);
+  --color-dark-teal-40: rgb(7 61 75 / 0.4);
+  --color-dark-teal-20: rgb(7 61 75 / 0.2);
+  --color-dark-teal-12: rgb(7 61 75 / 0.12);
+  --color-scrim: rgb(7 61 75 / 0.55);
+
+  /* §4.4 Semantic tokens */
+  --bg-primary: linear-gradient(160deg, var(--color-deep-teal) 0%, var(--color-dark-teal) 100%);
+  --bg-surface: var(--color-white);
+  --bg-surface-glass: rgb(255 255 255 / 0.92);
+  --bg-surface-tint: var(--color-cyan-100);
+  --text-primary: var(--color-dark-teal);
+  --text-secondary: var(--color-dark-teal-60);
+  --text-inverse: var(--color-white);
+  --text-brand: var(--color-deep-teal);
+  --text-accent: var(--color-purple);
+  --state-success: var(--color-bright-green);
+  --state-error: var(--color-coral);
+  --state-selected: var(--color-cyan);
+  --state-disabled-bg: var(--color-dark-teal-12);
+  --state-disabled-text: var(--color-dark-teal-40);
+  --stroke-outline: var(--color-dark-teal);
+
+  /* §4.5 World accents */
+  --world-forest: var(--color-bright-green);
+  --world-castle: var(--color-purple);
+  --world-mountain: var(--color-cyan);
+  --world-island: var(--color-warm-yellow);
+
+  /* §5 Typography */
+  --font-heading: "Fredoka", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --font-body: "Nunito", "Segoe UI", system-ui, sans-serif;
+  /* Sizes scale from the 1024px screen to the 1920px screen. */
+  --font-size-display: clamp(48px, 20.57px + 2.679vw, 72px);
+  --font-size-level-title: clamp(36px, 22.29px + 1.339vw, 48px);
+  --font-size-question: clamp(30px, 18.57px + 1.116vw, 40px);
+  --font-size-answer: clamp(24px, 17.14px + 0.67vw, 30px);
+  --font-size-instruction: clamp(22px, 17.43px + 0.446vw, 26px);
+  --font-size-body: clamp(20px, 17.71px + 0.223vw, 22px);
+  --font-size-input: clamp(28px, 23.43px + 0.446vw, 32px);
+  --font-size-button: clamp(24px, 17.14px + 0.67vw, 30px);
+  --font-size-button-sm: clamp(20px, 17.71px + 0.223vw, 22px);
+  --font-size-player-name: clamp(22px, 17.43px + 0.446vw, 26px);
+  --font-size-score: clamp(36px, 22.29px + 1.339vw, 48px);
+  --font-size-caption: 18px;
+
+  /* §6.1 Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --edge-margin: var(--space-7);
+
+  /* §6.2 Targets */
+  --target-min: 64px;
+  --target-button: 72px;
+  --target-gap: 16px;
+
+  /* §6.3 Radius */
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 32px;
+  --radius-pill: 999px;
+
+  /* §6.4 Elevation */
+  --shadow-soft: 0 10px 20px rgb(7 61 75 / 0.25);
+  --elev-card: 0 8px 0 rgb(7 61 75 / 0.12), 0 20px 40px rgb(7 61 75 / 0.25);
+  --elev-dialog: 0 24px 64px rgb(7 61 75 / 0.45);
+  --highlight-top: inset 0 3px 0 rgb(255 255 255 / 0.45);
+  --outline-width: 3px;
+
+  /* §6.6 Motion */
+  --motion-fast: 120ms ease-out;
+  --motion-base: 220ms ease-out;
+  --motion-feedback: 400ms ease-out;
+
+  /* Focus ring: 4px cyan with a 2px white gap */
+  --focus-ring: 0 0 0 2px var(--color-white), 0 0 0 6px var(--color-cyan);
+}
+
+/* §11.2 Breakpoints: edge margin per device class */
+@media (max-width: 1599px) {
+  :root { --edge-margin: var(--space-6); }
+}
+@media (max-width: 899px) {
+  :root { --edge-margin: var(--space-5); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 150ms linear;
+    --motion-base: 150ms linear;
+    --motion-feedback: 150ms linear;
+  }
+}

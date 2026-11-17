@@ -1,0 +1,142 @@
+.screen {
+  justify-content: center;
+}
+
+.layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(200px, 0.32fr) minmax(0, 1fr);
+  align-items: end;
+  gap: var(--space-6);
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding-top: var(--space-4);
+}
+
+.guide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+  align-self: stretch;
+  justify-content: flex-end;
+  min-height: 0;
+}
+
+.bubble {
+  align-self: stretch;
+  animation: appear var(--motion-base) both;
+}
+
+.digi {
+  height: min(40dvh, 420px);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  align-self: center;
+  width: 100%;
+  max-width: 1000px;
+  padding: var(--space-6);
+  border: var(--outline-width) solid var(--color-dark-teal-20);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--elev-card);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 200px;
+}
+
+.avatars {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-5);
+  margin: 0;
+  padding: var(--space-3) var(--space-3) 0;
+  border: 0;
+}
+
+.avatars > * {
+  max-height: min(42dvh, 340px);
+  width: auto;
+  justify-self: center;
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--target-gap);
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Short laptop screens */
+@media (max-height: 820px) and (min-width: 900px) {
+  .card {
+    padding: var(--space-5) var(--space-6);
+    gap: var(--space-5);
+  }
+  .digi {
+    height: min(36dvh, 320px);
+  }
+}
+
+/* Tablets in landscape: give the card more room */
+@media (max-width: 1279px) and (min-width: 900px) {
+  .layout {
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+  .bubble {
+    padding: var(--space-4) var(--space-4) var(--space-3) var(--space-5);
+  }
+  .avatars {
+    gap: var(--space-4);
+  }
+}
+
+/* iPad portrait: Digi + bubble on top, card below, avatars 2 × 2 */
+@media (max-width: 899px) {
+  .layout {
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: var(--space-5);
+  }
+  .guide {
+    flex-direction: row-reverse;
+    justify-content: center;
+    align-items: center;
+  }
+  .bubble {
+    align-self: center;
+    flex: 1;
+  }
+  .bubble::after {
+    display: none;
+  }
+  .digi {
+    height: 18dvh;
+  }
+  .card {
+    padding: var(--space-5);
+  }
+  .avatars {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+  .avatars > * {
+    max-height: 22dvh;
+  }
+}
