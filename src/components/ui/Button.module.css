@@ -91,3 +91,78 @@
 .label {
   padding-top: 2px; /* optical centring for Fredoka */
 }
+
+/* Hero call-to-action: taller, deeper edge, glow halo, shine on hover */
+.xl {
+  margin-bottom: 12px;
+  height: 96px;
+  min-width: 300px;
+  padding: 0 44px 0 14px;
+  gap: var(--space-4);
+  font-size: clamp(28px, 22px + 0.7vw, 36px);
+  font-weight: 700;
+  border-width: 4px;
+  overflow: hidden;
+  box-shadow:
+    var(--highlight-top),
+    0 8px 0 var(--btn-edge),
+    0 8px 0 4px var(--color-dark-teal),
+    0 0 0 8px rgb(2 213 118 / 0.22),
+    0 18px 40px rgb(2 213 118 / 0.35);
+}
+
+.xl::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.5), transparent);
+  transform: skewX(-20deg);
+  transition: left 600ms ease-out;
+  pointer-events: none;
+}
+
+.xl:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    var(--highlight-top),
+    0 11px 0 var(--btn-edge),
+    0 11px 0 4px var(--color-dark-teal),
+    0 0 0 12px rgb(2 213 118 / 0.25),
+    0 22px 44px rgb(2 213 118 / 0.45);
+}
+
+.xl:hover::before {
+  left: 120%;
+}
+
+.xl:active {
+  transform: translateY(6px);
+  box-shadow:
+    var(--highlight-top),
+    0 2px 0 var(--btn-edge),
+    0 2px 0 4px var(--color-dark-teal),
+    0 0 0 6px rgb(2 213 118 / 0.2);
+}
+
+.xl:focus-visible {
+  box-shadow:
+    var(--highlight-top),
+    0 8px 0 var(--btn-edge),
+    0 8px 0 4px var(--color-dark-teal),
+    var(--focus-ring);
+}
+
+/* Icon sits in its own glossy white disc */
+.xl .icon {
+  width: 64px;
+  height: 64px;
+  padding: 13px;
+  border: 3px solid var(--color-dark-teal);
+  border-radius: 50%;
+  background: var(--color-white);
+  color: var(--color-coral);
+  box-shadow: inset 0 -5px 0 var(--color-cyan-100);
+}

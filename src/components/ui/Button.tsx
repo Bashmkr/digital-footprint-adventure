@@ -5,7 +5,7 @@ import type { IconName } from "./iconPaths";
 import styles from "./Button.module.css";
 
 type Variant = "primary" | "secondary" | "reward";
-type Size = "md" | "lg";
+type Size = "md" | "lg" | "xl";
 
 type CommonProps = {
   variant?: Variant;

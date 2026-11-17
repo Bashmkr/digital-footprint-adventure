@@ -43,3 +43,31 @@
   bottom: -15px;
   transform: rotate(-45deg);
 }
+
+.right::after {
+  right: -15px;
+  top: 50%;
+  transform: translateY(-50%) rotate(-135deg);
+}
+
+/* Name tag sitting on the top edge of the bubble */
+.named {
+  padding-top: var(--space-6);
+}
+
+.nameTag {
+  position: absolute;
+  top: -18px;
+  left: var(--space-5);
+  padding: 4px var(--space-4) 3px;
+  border: var(--outline-width) solid var(--stroke-outline);
+  border-radius: var(--radius-pill);
+  background: var(--color-purple);
+  color: var(--color-white);
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  line-height: 1.1;
+  box-shadow: 0 3px 0 var(--color-dark-teal);
+}
