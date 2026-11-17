@@ -54,9 +54,9 @@
 }
 
 .welcome {
-  font-family: var(--font-heading);
-  font-size: clamp(24px, 14px + 1vw, 36px);
-  font-weight: 600;
+  font-family: var(--font-body);
+  font-size: clamp(22px, 14px + 0.8vw, 30px);
+  font-weight: var(--weight-bold);
   line-height: 1;
   color: var(--color-cyan);
   text-shadow: 0 3px 0 var(--color-dark-teal);
@@ -89,7 +89,7 @@
     gap: 18px;
   }
   .hero .stage {
-    --portal: min(38dvh, 30vw);
+    --portal: min(34dvh, 28vw);
   }
   .main {
     gap: 14px;
@@ -105,7 +105,7 @@
     --font-size-display: 48px;
   }
   .hero .stage {
-    --portal: min(36dvh, 28vw);
+    --portal: min(29dvh, 24vw);
   }
 }
 
@@ -144,7 +144,7 @@
   }
   .hero .stage {
     grid-area: stage;
-    --portal: min(28dvh, 40vw);
+    --portal: min(25dvh, 40vw);
   }
   .bubble {
     grid-area: bubble;
@@ -184,7 +184,7 @@
   }
   .hero .stage {
     order: 2;
-    --portal: min(32dvh, 56vw);
+    --portal: min(30dvh, 56vw);
   }
   .bubble {
     order: 3;

@@ -4,48 +4,30 @@
   height: var(--portal);
 }
 
-.orbit {
+/* One intentional light: warm daylight spilling from the world behind */
+.light {
   position: absolute;
-  inset: -12%;
-  border: 2px dashed rgb(0 206 250 / 0.35);
+  inset: -18%;
   border-radius: 50%;
-  animation: spin 60s linear infinite;
+  background: radial-gradient(closest-side, rgb(254 204 86 / 0.22), rgb(254 204 86 / 0) 75%);
 }
 
+/* Framed window: dark outline, world-green frame, thin cream inner line */
 .portal {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  box-shadow:
-    0 0 0 6px var(--color-dark-teal),
-    0 0 50px 8px rgb(0 206 250 / 0.45),
-    0 0 120px 20px rgb(2 213 118 / 0.18);
-}
-
-.ring {
-  position: absolute;
-  inset: -14px;
-  border-radius: 50%;
-  background: conic-gradient(
-    from 0deg,
-    var(--color-cyan),
-    var(--color-bright-green),
-    var(--color-warm-yellow),
-    var(--color-coral),
-    var(--color-purple),
-    var(--color-cyan)
-  );
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 14px), #000 calc(100% - 13px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 14px), #000 calc(100% - 13px));
-  animation: spin 24s linear infinite;
+  background: var(--color-green-700);
+  box-shadow: 0 0 0 3px var(--color-dark-teal), var(--shadow-drop);
 }
 
 .window {
   position: absolute;
-  inset: 0;
+  inset: calc(var(--portal) * 0.035);
   overflow: hidden;
   border-radius: 50%;
-  border: 6px solid var(--color-white);
+  border: 3px solid var(--surface-paper);
+  box-shadow: 0 0 0 3px var(--color-dark-teal);
   background: var(--color-deep-teal);
 }
 
@@ -56,38 +38,20 @@
   transform: scale(1.15);
 }
 
+/* Inner shade so the window has depth (light from the top) */
 .window::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background:
-    radial-gradient(60% 40% at 32% 18%, rgb(255 255 255 / 0.35), transparent 70%),
-    radial-gradient(farthest-side, transparent 62%, rgb(7 61 75 / 0.55) 100%);
+  box-shadow: inset 0 10px 18px rgb(7 61 75 / 0.35);
 }
 
+/* Ground patch under a character: mossy ellipse + soft contact shadow */
 .pad {
   position: absolute;
   width: var(--pad-w, 200px);
-  height: calc(var(--pad-w, 200px) * 0.22);
+  height: calc(var(--pad-w, 200px) * 0.2);
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(0 206 250 / 0.9), rgb(0 206 250 / 0.35) 55%, rgb(3 101 107 / 0.9) 70%, var(--color-dark-teal) 100%);
-  border: 3px solid var(--color-cyan);
-  box-shadow: 0 0 30px 6px rgb(0 206 250 / 0.5), 0 10px 0 var(--color-dark-teal);
-}
-
-.pad::after {
-  content: "";
-  position: absolute;
-  left: 15%;
-  right: 15%;
-  bottom: 100%;
-  height: calc(var(--pad-w, 200px) * 0.8);
-  background: linear-gradient(0deg, rgb(0 206 250 / 0.25), transparent);
-  clip-path: polygon(0 100%, 100% 100%, 85% 0, 15% 0);
-  pointer-events: none;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
+  background: radial-gradient(closest-side, rgb(4 30 38 / 0.55), rgb(4 30 38 / 0.25) 60%, rgb(4 30 38 / 0) 100%);
 }

@@ -1,81 +1,75 @@
-# What changed: squirrel Digi + UI refinement (17 Nov 2026)
+# What changed: art-direction pass (17 Nov 2026)
+
+A visual refinement only. Every screen, line of text, button, room-code rule and the navigation work exactly as before. Nothing changed in the backend, the database or Supabase.
 
 ## How to update your website
 
-1. Unzip `digital-footprint-adventure.zip`. Either replace your old project folder with it, or copy the files listed below over your copy.
-2. In the project folder, run `npm install` and then `npm run build`.
-3. Deploy the same way you did before (for example with `npm run start`, or by uploading through your host).
+1. Unzip `digital-footprint-adventure.zip`. Replace your old project folder with it, or copy the changed files listed below over your copy.
+2. In the project folder, run `npm install` (one new font package: `@fontsource/nunito-sans`) and then `npm run build`.
+3. Deploy the same way you did before.
 
-Nothing changed in the backend, the database or Supabase. No new settings or environment variables are needed.
+No new settings or environment variables are needed.
 
 ## Summary
 
-- **Mascot:** Digi is now the digital squirrel, with 4 approved poses: standing, happy, excited and thinking. Each line Digi says picks the matching pose on every screen. The old robot files are kept but no longer used.
-- **Touch first:**
-  - Hover effects only run with a mouse.
-  - Every button, key, card and character has a pressed state.
-  - The chosen explorer gets a cyan ring and a check mark.
-  - Disabled buttons look flat grey and give a small shake when tapped.
-  - Keypad keys flash when pressed.
-- **Readability:** no student-facing text is smaller than 20px. World names, the Cyber Stars counter, step dots, hints and "Change room" are all bigger.
-- **Lobby:**
-  - A "Next stop: Footprint Forest" label and four tappable stars above the portal.
-  - Digi floats while waiting and tilts his head every 12 seconds or so.
-  - Tapping Digi plays 4 different reactions, and tapping the explorer also gets a line from Digi.
-  - Clear status steps: You joined → Waiting for your teacher → Adventure starts.
-  - "Your room 482 913", and "Your crew" with empty seats for classmates.
-- **Join:** each character stands on its own pad, and the explorer appears next to Digi at a matching size.
-- **Tested** on 12 screen sizes (iPad mini, iPad 10th gen, iPad Pro 11 and 13 in both orientations, three Chromebook sizes and a desktop), with the browser bars taken into account: 756 of 756 checks pass.
+- **Typography:**
+  - Fredoka for titles, world names and numbers.
+  - Nunito Sans (new) for body text, Digi's dialogue and buttons.
+  - Only titles and controls are heavy. Body text is regular weight.
+- **Less "AI look":** no neon glow, glass blur, glossy highlights, gradient fills or rainbow rings.
+  - Depth now comes from one dark outline, a solid bottom edge and one soft shadow.
+  - Panels are warm paper.
+- **Environment:**
+  - The background is the Footprint Forest artwork, softly blurred, with a dusk tint, a faint footprint trail and a light paper grain.
+  - One warm light sits behind Digi's portal.
+  - Digi and the explorers cast a soft shadow on the ground.
+- **Buttons** feel like game controls: they press down onto their edge, and lift slightly on mouse hover. Disabled buttons look pressed in and grey.
+- **World cards** are now arched doorways in each world's colour, with a name plaque.
+  - World 1 has a "Start here" tag and a warm ring light.
+  - Locked worlds are dimmed with a lock.
+- **Dialogue:** Digi's speech is a game-style dialogue panel with a nameplate showing Digi's face and name.
+- **HUD:** the top bar no longer has a glass background. The Cyber Stars counter is a solid plaque, quieter than the panels.
+- **Keypad, avatar cards, name field and dialogs** use the same paper-and-outline style.
+- **Motion:** the background no longer animates. Only Digi's waiting float and the "waiting" dots loop.
+- **Tested** on the same 12 iPad and Chromebook sizes: 756 of 756 checks pass.
 
-## New files (12)
-
-- `public/assets/characters/digi/digi-excited-296.webp`
-- `public/assets/characters/digi/digi-excited-493.webp`
-- `public/assets/characters/digi/digi-happy-314.webp`
-- `public/assets/characters/digi/digi-happy-523.webp`
-- `public/assets/characters/digi/digi-headshot-256.webp`
-- `public/assets/characters/digi/digi-headshot-512.webp`
-- `public/assets/characters/digi/digi-standing-1024.webp`
-- `public/assets/characters/digi/digi-standing-512.webp`
-- `public/assets/characters/digi/digi-thinking-268.webp`
-- `public/assets/characters/digi/digi-thinking-447.webp`
-- `src/components/characters/DigiMood.module.css`
-- `src/lib/digiMood.ts`
-
-## Changed files (35)
+## Changed files (33)
 
 - `README.md`
-- `public/assets/MANIFEST.md`
-- `public/audio/digi/README.md`
+- `package-lock.json`
+- `package.json`
+- `src/app/globals.css`
+- `src/app/layout.tsx`
 - `src/components/characters/AvatarOption.module.css`
-- `src/components/characters/CharacterImage.tsx`
-- `src/components/characters/Digi.tsx`
 - `src/components/characters/DigiHeadshot.module.css`
-- `src/components/characters/DigiHeadshot.tsx`
 - `src/components/characters/DigiPortal.module.css`
-- `src/components/characters/DigiPortal.tsx`
 - `src/components/characters/DigiReactions.module.css`
-- `src/components/characters/DigiReactions.tsx`
 - `src/components/characters/LobbyStage.module.css`
-- `src/components/characters/LobbyStage.tsx`
+- `src/components/characters/PlayerBadge.module.css`
 - `src/components/characters/SpeechBubble.module.css`
-- `src/components/characters/TappableExplorer.module.css`
-- `src/components/characters/TappableExplorer.tsx`
+- `src/components/characters/SpeechBubble.tsx`
+- `src/components/game/CodeSlots.module.css`
 - `src/components/game/NumberKeypad.module.css`
-- `src/components/game/NumberKeypad.tsx`
+- `src/components/game/PortalRing.module.css`
+- `src/components/game/PortalRing.tsx`
 - `src/components/game/StarCounter.module.css`
-- `src/components/game/StarCounter.tsx`
+- `src/components/layout/AdventureBackdrop.module.css`
+- `src/components/layout/AdventureBackdrop.tsx`
+- `src/components/layout/GameHeader.module.css`
 - `src/components/layout/StepDots.module.css`
+- `src/components/layout/Wordmark.module.css`
 - `src/components/layout/WorldStrip.module.css`
+- `src/components/layout/WorldStrip.tsx`
 - `src/components/screens/JoinScreen.module.css`
-- `src/components/screens/JoinScreen.tsx`
 - `src/components/screens/LobbyScreen.module.css`
-- `src/components/screens/LobbyScreen.tsx`
 - `src/components/screens/WelcomeScreen.module.css`
-- `src/components/screens/WelcomeScreen.tsx`
 - `src/components/ui/Button.module.css`
-- `src/components/ui/Button.tsx`
+- `src/components/ui/Dialog.module.css`
+- `src/components/ui/SoundToggle.module.css`
 - `src/components/ui/TextField.module.css`
-- `src/lib/assets.ts`
-- `src/lib/digiLines.ts`
 - `src/styles/tokens.css`
+
+## Docs
+
+- Design system updated to v2.2 (`design-system/DIGITAL_FOOTPRINT_DESIGN_SYSTEM.md`, new Appendix A).
+- Screenshots and before/after sheets: `art-direction-screenshots/`.

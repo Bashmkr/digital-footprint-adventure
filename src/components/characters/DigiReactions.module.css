@@ -48,8 +48,9 @@
 }
 
 @keyframes glow {
-  0%, 100% { filter: none; transform: scale(1); }
-  40% { filter: drop-shadow(0 0 22px rgb(0 206 250 / 0.95)); transform: scale(1.04); }
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(1.06, 0.94); }
+  70% { transform: scale(0.97, 1.04); }
 }
 
 @keyframes wave {

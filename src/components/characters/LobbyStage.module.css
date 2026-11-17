@@ -31,15 +31,17 @@
   font-family: var(--font-heading);
   font-size: 22px;
   font-weight: 600;
+  background: var(--surface-paper);
   line-height: 1.15;
   white-space: nowrap;
-  box-shadow: 0 5px 0 var(--color-bright-green), 0 5px 0 3px var(--color-dark-teal);
+  box-shadow: 0 var(--edge-sm) 0 var(--surface-paper-edge), 0 var(--edge-sm) 0 3px var(--color-dark-teal);
 }
 
 .nextLabel {
   color: var(--color-green-700);
+  font-family: var(--font-body);
   font-size: 20px;
-  font-weight: 700;
+  font-weight: var(--weight-heavy);
 }
 
 .spot {
@@ -86,13 +88,12 @@
   background: none;
   cursor: pointer;
   z-index: 2;
-  filter: drop-shadow(0 0 8px rgb(254 204 86 / 0.45));
   transition: transform 200ms ease-out;
 }
 
-/* Only the star inside bobs; the tap target itself stays still */
+/* Stars rest at a slight tilt (no looping motion) */
 .star svg {
-  animation: bob 4.5s ease-in-out infinite;
+  rotate: -8deg;
 }
 
 .star:active {

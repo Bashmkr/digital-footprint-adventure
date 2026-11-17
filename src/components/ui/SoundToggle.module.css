@@ -3,9 +3,10 @@
   place-items: center;
   width: var(--target-min);
   height: var(--target-min);
-  border: 2px solid rgb(255 255 255 / 0.22);
   border-radius: 50%;
-  background: linear-gradient(180deg, rgb(7 61 75 / 0.75), rgb(7 61 75 / 0.55));
+  border: var(--line);
+  background: var(--color-deep-teal-700);
+  box-shadow: 0 var(--edge-sm) 0 #031f27;
   color: var(--color-white);
   cursor: pointer;
 }

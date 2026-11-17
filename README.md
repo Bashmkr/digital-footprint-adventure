@@ -52,6 +52,8 @@ Join details are kept only in the browser tab (`sessionStorage`). Opening `/lobb
 - Hover effects only run with a mouse or trackpad. Every control also has a pressed state for touch.
 - **Not ready yet:** a disabled button looks flat grey. Tapping it gives a small shake instead of doing nothing.
 - No student-facing text is smaller than 20px.
+- **Fonts:** Fredoka for titles, world names and numbers; Nunito Sans for body text, Digi's dialogue and buttons. Body text is regular weight, only titles and controls are heavy.
+- **Depth:** one dark outline, a solid bottom edge and one soft shadow. No glows, glass or gradients (design system Appendix A).
 - **Tested sizes:** visible page sizes, after browser bars, on these devices:
   - iPad mini, iPad (10th gen), iPad Pro 11 and iPad Pro 13, in portrait and landscape.
   - Chromebooks at 1366×768, 1280×800 and 1536×864.

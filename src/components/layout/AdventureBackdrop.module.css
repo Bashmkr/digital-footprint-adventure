@@ -4,104 +4,48 @@
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  background:
-    radial-gradient(120% 75% at 50% -10%, #08838a 0%, var(--color-deep-teal) 35%, var(--color-dark-teal) 75%),
-    var(--color-dark-teal);
+  background: var(--color-dark-teal);
 }
 
-/* Soft palette lights that drift very slowly */
-.aurora {
+/* The world itself, out of focus so it reads as distance */
+.scene {
   position: absolute;
-  inset: -20%;
-  background:
-    radial-gradient(32% 28% at 22% 28%, rgb(0 206 250 / 0.38), transparent 70%),
-    radial-gradient(28% 26% at 78% 22%, rgb(2 213 118 / 0.26), transparent 70%),
-    radial-gradient(34% 30% at 85% 78%, rgb(132 79 199 / 0.36), transparent 70%),
-    radial-gradient(26% 24% at 12% 82%, rgb(132 79 199 / 0.22), transparent 70%),
-    radial-gradient(22% 18% at 55% 55%, rgb(254 204 86 / 0.10), transparent 70%);
-  filter: blur(20px);
-  animation: drift 26s ease-in-out infinite alternate;
+  inset: -3%;
+  width: 106%;
+  height: 106%;
+  max-width: none;
+  object-fit: cover;
+  filter: blur(6px) saturate(0.9);
 }
 
-/* Tiny star field built from repeating dots */
-.stars {
+/* Dusk tint: lighter in the middle where the action is, darker at the
+   top (behind the HUD) and at the bottom (forest floor) */
+.tint {
   position: absolute;
   inset: 0;
-  opacity: 0.55;
-  background-image:
-    radial-gradient(1.5px 1.5px at 20px 30px, #fff 50%, transparent 51%),
-    radial-gradient(1px 1px at 120px 80px, #fff 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 200px 160px, rgb(254 204 86) 50%, transparent 51%),
-    radial-gradient(1px 1px at 60px 200px, #fff 50%, transparent 51%),
-    radial-gradient(1px 1px at 260px 40px, rgb(0 206 250) 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 160px 250px, #fff 50%, transparent 51%);
-  background-size: 300px 300px;
-  mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 85%);
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 85%);
+  background: linear-gradient(
+    180deg,
+    rgb(7 61 75 / 0.9) 0%,
+    rgb(3 101 107 / 0.72) 38%,
+    rgb(3 101 107 / 0.7) 62%,
+    rgb(5 45 56 / 0.92) 100%
+  );
 }
 
-.sparkle {
-  position: absolute;
-  opacity: 0.8;
-  filter: drop-shadow(0 0 6px rgb(255 255 255 / 0.6));
-  animation: twinkle 4s ease-in-out infinite;
-}
-
-.circuitLeft,
-.circuitRight {
-  position: absolute;
-  width: clamp(140px, 14vw, 240px);
-  height: auto;
-  stroke: rgb(0 206 250 / 0.22);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.circuitLeft circle,
-.circuitRight circle {
-  fill: rgb(0 206 250 / 0.45);
-  stroke: none;
-}
-
-.circuitLeft {
-  left: 0;
-  top: 22%;
-}
-
-.circuitRight {
-  right: 0;
-  top: 8%;
-}
-
-/* Glowing cyber grid floor in perspective */
-.floor {
-  position: absolute;
-  left: -30%;
-  right: -30%;
-  bottom: -6%;
-  height: 46%;
-  background:
-    repeating-linear-gradient(90deg, rgb(0 206 250 / 0.22) 0 2px, transparent 2px 80px),
-    repeating-linear-gradient(0deg, rgb(0 206 250 / 0.22) 0 2px, transparent 2px 80px);
-  transform: perspective(500px) rotateX(62deg);
-  transform-origin: 50% 100%;
-  mask-image: linear-gradient(0deg, #000 10%, transparent 90%);
-  -webkit-mask-image: linear-gradient(0deg, #000 10%, transparent 90%);
-}
-
-.vignette {
+/* Faint footprint trail along the forest floor */
+.trail {
   position: absolute;
   inset: 0;
-  background: radial-gradient(130% 100% at 50% 40%, transparent 55%, rgb(4 30 38 / 0.55) 100%);
+  width: 100%;
+  height: 100%;
+  fill: rgb(255 255 255 / 0.07);
 }
 
-@keyframes drift {
-  from { transform: translate3d(-2%, -1%, 0) scale(1); }
-  to { transform: translate3d(2%, 1.5%, 0) scale(1.05); }
-}
-
-@keyframes twinkle {
-  0%, 100% { opacity: 0.25; transform: scale(0.8); }
-  50% { opacity: 0.95; transform: scale(1.1); }
+/* Paper grain so flat areas feel printed, not digital */
+.grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.18;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 }

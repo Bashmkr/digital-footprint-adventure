@@ -54,8 +54,16 @@
   --world-island: var(--color-warm-yellow);
 
   /* §5 Typography */
+  /* Fredoka: game titles, screen titles, world names, HUD numbers only.
+     Nunito Sans: everything else (body, instructions, dialogue, buttons). */
   --font-heading: "Fredoka", "Arial Rounded MT Bold", system-ui, sans-serif;
-  --font-body: "Nunito", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Nunito Sans", "Segoe UI", system-ui, sans-serif;
+  /* Weights: regular text is 400, emphasis 700, buttons 800, titles 600 (Fredoka) */
+  --weight-regular: 400;
+  --weight-medium: 600;
+  --weight-bold: 700;
+  --weight-heavy: 800;
+  --weight-title: 600;
   /* Sizes scale from the 1024px screen to the 1920px screen. */
   --font-size-display: clamp(48px, 20.57px + 2.679vw, 72px);
   --font-size-level-title: clamp(36px, 22.29px + 1.339vw, 48px);
@@ -105,7 +113,16 @@
   --motion-feedback: 400ms ease-out;
 
   /* §9.4 Characters: thin white rim + soft ground shadow, the same for Digi and every explorer */
-  --character-filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 12px 14px rgb(4 30 38 / 0.45));
+  --character-filter: drop-shadow(0 6px 6px rgb(4 30 38 / 0.35));
+
+  /* v2.2 depth system: one outline, two edge depths, three radii, one shadow */
+  --line: 3px solid var(--color-dark-teal);
+  --edge-sm: 4px;
+  --edge-lg: 6px;
+  --shadow-drop: 0 10px 24px rgb(4 30 38 / 0.28);
+  /* Warm "paper" surface for panels and dialogue (tints of white + warm yellow) */
+  --surface-paper: #fffdf6;
+  --surface-paper-edge: #efe3c4;
 
   /* Focus ring: 4px cyan with a 2px white gap */
   --focus-ring: 0 0 0 2px var(--color-white), 0 0 0 6px var(--color-cyan);

@@ -12,7 +12,7 @@
   place-items: center;
   border: var(--outline-width) solid var(--stroke-outline);
   border-radius: var(--radius-md);
-  background: linear-gradient(180deg, #fff 0%, var(--color-cyan-100) 100%);
+  background: var(--surface-paper);
   color: var(--color-dark-teal);
   font-family: var(--font-heading);
   font-size: clamp(32px, 2.6vw, 40px);
@@ -20,17 +20,17 @@
   line-height: 1;
   cursor: pointer;
   user-select: none;
-  box-shadow: var(--highlight-top), 0 6px 0 var(--color-dark-teal-20);
+  box-shadow: 0 var(--edge-sm) 0 var(--surface-paper-edge), 0 var(--edge-sm) 0 3px var(--color-dark-teal);
   transition: transform var(--motion-fast), box-shadow var(--motion-fast), background var(--motion-fast);
 }
 
 .key:active:not(:disabled) {
-  transform: translateY(4px);
-  box-shadow: var(--highlight-top), 0 2px 0 var(--color-dark-teal-20);
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--surface-paper-edge), 0 1px 0 3px var(--color-dark-teal);
 }
 
 .key:focus-visible {
-  box-shadow: var(--highlight-top), 0 6px 0 var(--color-dark-teal-20), var(--focus-ring);
+  box-shadow: 0 var(--edge-sm) 0 var(--surface-paper-edge), var(--focus-ring);
 }
 
 .key:active:not(:disabled) {
@@ -61,7 +61,7 @@
 }
 
 .delete {
-  background: linear-gradient(180deg, #fff 0%, var(--color-coral-100) 100%);
+  background: var(--color-coral-100);
 }
 
 .ok {
@@ -93,8 +93,8 @@
 .ready {
   color: var(--color-dark-teal);
   border-color: var(--stroke-outline);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--color-bright-green) 85%, white), var(--color-bright-green));
-  box-shadow: var(--highlight-top), 0 6px 0 var(--color-green-700);
+  background: var(--color-bright-green);
+  box-shadow: 0 var(--edge-sm) 0 var(--color-green-700), 0 var(--edge-sm) 0 3px var(--color-dark-teal);
   animation: ready 500ms ease-out;
 }
 
@@ -109,10 +109,10 @@
 @media (hover: hover) and (pointer: fine) {
   .key:hover:not(:disabled):not(:active):not(.off) {
     transform: translateY(-2px);
-    box-shadow: var(--highlight-top), 0 8px 0 var(--color-dark-teal-20);
+    box-shadow: 0 calc(var(--edge-sm) + 2px) 0 var(--surface-paper-edge), 0 calc(var(--edge-sm) + 2px) 0 3px var(--color-dark-teal);
   }
 
   .ready:hover:not(:active) {
-    box-shadow: var(--highlight-top), 0 8px 0 var(--color-green-700);
+    box-shadow: 0 calc(var(--edge-sm) + 2px) 0 var(--color-green-700), 0 calc(var(--edge-sm) + 2px) 0 3px var(--color-dark-teal);
   }
 }

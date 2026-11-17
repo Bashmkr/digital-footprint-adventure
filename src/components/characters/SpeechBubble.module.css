@@ -1,3 +1,7 @@
+/*
+ * Dialogue panel (v2.2): warm paper, one dark outline, a small edge for depth,
+ * a nameplate with Digi's portrait, and a tail that always points to Digi.
+ */
 .bubble {
   position: relative;
   display: flex;
@@ -5,18 +9,18 @@
   gap: var(--space-4);
   max-width: 520px;
   padding: var(--space-5) var(--space-5) var(--space-4) var(--space-6);
-  border: var(--outline-width) solid var(--stroke-outline);
-  border-radius: var(--radius-lg);
-  background: var(--color-white);
-  box-shadow: var(--elev-card);
+  border: var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-paper);
+  box-shadow: 0 var(--edge-sm) 0 var(--surface-paper-edge), 0 var(--edge-sm) 0 3px var(--color-dark-teal), var(--shadow-drop);
 }
 
 .text {
   flex: 1;
   font-family: var(--font-body);
   font-size: var(--font-size-instruction);
-  font-weight: 700;
-  line-height: 1.35;
+  font-weight: var(--weight-medium);
+  line-height: 1.4;
   color: var(--text-primary);
 }
 
@@ -24,52 +28,71 @@
 .bubble::after {
   content: "";
   position: absolute;
-  width: 26px;
-  height: 26px;
-  background: var(--color-white);
-  border: var(--outline-width) solid var(--stroke-outline);
+  width: 24px;
+  height: 24px;
+  background: var(--surface-paper);
+  border: var(--line);
   border-top: 0;
   border-right: 0;
 }
 
 .left::after {
-  left: -15px;
+  left: -14px;
   top: 50%;
   transform: translateY(-50%) rotate(45deg);
 }
 
 .bottom::after {
   left: 64px;
-  bottom: -15px;
+  bottom: -14px;
   transform: rotate(-45deg);
 }
 
 .right::after {
-  right: -15px;
+  right: -14px;
   top: 50%;
   transform: translateY(-50%) rotate(-135deg);
 }
 
-/* Name tag sitting on the top edge of the bubble */
+/* Nameplate on the top edge: Digi's portrait + name */
 .named {
-  padding-top: var(--space-6);
+  margin-top: 20px; /* room for the nameplate above the panel */
+  padding-top: calc(var(--space-6) + 4px);
+}
+
+@media (max-height: 720px) {
+  .named {
+    margin-top: 14px;
+    padding-top: var(--space-6);
+  }
 }
 
 .nameTag {
   position: absolute;
-  top: -18px;
-  left: var(--space-5);
-  padding: 4px var(--space-4) 3px;
-  border: var(--outline-width) solid var(--stroke-outline);
+  top: -24px;
+  left: var(--space-4);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 40px;
+  padding: 0 var(--space-4) 0 0;
+  border: var(--line);
   border-radius: var(--radius-pill);
   background: var(--color-purple);
   color: var(--color-white);
   font-family: var(--font-heading);
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 600;
-  letter-spacing: 0.5px;
-  line-height: 1.1;
-  box-shadow: 0 3px 0 var(--color-dark-teal);
+  line-height: 1;
+}
+
+.portrait {
+  margin: -6px 0 -6px -6px;
+}
+
+.portrait > * {
+  border-width: 3px;
+  box-shadow: 0 0 0 3px var(--color-dark-teal);
 }
 
 .none::after {

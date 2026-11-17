@@ -1,54 +1,54 @@
-import { Sparkle } from "@/components/game/Sparkle";
+import { WORLDS } from "@/lib/assets";
 import styles from "./AdventureBackdrop.module.css";
 
-/** Fixed positions so server and client render the same sparkles. */
-const SPARKLES: { x: string; y: string; size: number; color: string; delay: string }[] = [
-  { x: "6%", y: "18%", size: 14, color: "#FFFFFF", delay: "0s" },
-  { x: "14%", y: "62%", size: 10, color: "#00CEFA", delay: "1.2s" },
-  { x: "31%", y: "9%", size: 12, color: "#FECC56", delay: "2.1s" },
-  { x: "46%", y: "24%", size: 9, color: "#FFFFFF", delay: "0.6s" },
-  { x: "58%", y: "8%", size: 16, color: "#FFFFFF", delay: "1.8s" },
-  { x: "71%", y: "30%", size: 10, color: "#02D576", delay: "2.7s" },
-  { x: "88%", y: "14%", size: 14, color: "#FECC56", delay: "0.9s" },
-  { x: "94%", y: "48%", size: 10, color: "#FFFFFF", delay: "2.4s" },
-  { x: "38%", y: "52%", size: 8, color: "#FFFFFF", delay: "3.1s" },
+/** Footprints along a gentle path (the game's theme), placed once, never animated. */
+const STEPS: { x: number; y: number; r: number; left: boolean }[] = [
+  { x: 4, y: 92, r: 62, left: true },
+  { x: 9, y: 87, r: 58, left: false },
+  { x: 15, y: 90, r: 66, left: true },
+  { x: 21, y: 85, r: 70, left: false },
+  { x: 76, y: 88, r: 110, left: true },
+  { x: 82, y: 92, r: 104, left: false },
+  { x: 88, y: 87, r: 112, left: true },
+  { x: 94, y: 91, r: 108, left: false },
 ];
 
+function Footprint({ x, y, r, left }: (typeof STEPS)[number]) {
+  return (
+    <g transform={`translate(${x * 10} ${y * 6}) rotate(${r}) scale(${left ? 1 : -1} 1)`}>
+      <ellipse cx="0" cy="4" rx="5.5" ry="9" />
+      <circle cx="-4" cy="-8.5" r="2.2" />
+      <circle cx="0" cy="-10" r="2.4" />
+      <circle cx="4" cy="-8.5" r="2.2" />
+    </g>
+  );
+}
+
 /**
- * Layered CSS background for the landing page (no new artwork):
- * palette gradients, soft aurora lights, a star field, sparkles,
- * faint circuit traces and a glowing cyber grid floor.
+ * Shared environment behind the student screens: the approved Footprint
+ * Forest artwork, softly blurred and tinted to dusk teal so the UI and
+ * characters read clearly, a light paper grain and a faint footprint trail.
+ * Nothing moves.
  */
 export function AdventureBackdrop() {
+  const forest = WORLDS[0];
   return (
     <div className={styles.backdrop} aria-hidden="true">
-      <div className={styles.aurora} />
-      <div className={styles.stars} />
-      <svg className={styles.circuitLeft} viewBox="0 0 220 320" fill="none">
-        <path d="M0 40h70l30 30v90l40 40h80" />
-        <path d="M0 120h40l20 20v120" />
-        <path d="M0 220h90l30-30" />
-        <circle cx="220" cy="200" r="5" />
-        <circle cx="60" cy="260" r="5" />
-        <circle cx="120" cy="190" r="5" />
+      <img
+        className={styles.scene}
+        src={forest.medium}
+        srcSet={`${forest.thumb} 640w, ${forest.medium} 1366w`}
+        sizes="60vw"
+        alt=""
+        style={{ objectPosition: "50% 70%" }}
+      />
+      <div className={styles.tint} />
+      <svg className={styles.trail} viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice">
+        {STEPS.map((s, i) => (
+          <Footprint key={i} {...s} />
+        ))}
       </svg>
-      <svg className={styles.circuitRight} viewBox="0 0 220 320" fill="none">
-        <path d="M220 60h-60l-30 30v70l-40 40H0" />
-        <path d="M220 150h-30l-20 20v110" />
-        <circle cx="0" cy="200" r="5" />
-        <circle cx="170" cy="280" r="5" />
-      </svg>
-      {SPARKLES.map((s, i) => (
-        <Sparkle
-          key={i}
-          size={s.size}
-          color={s.color}
-          className={styles.sparkle}
-          style={{ left: s.x, top: s.y, animationDelay: s.delay }}
-        />
-      ))}
-      <div className={styles.floor} />
-      <div className={styles.vignette} />
+      <div className={styles.grain} />
     </div>
   );
 }

@@ -4,16 +4,16 @@
   gap: var(--space-3);
   min-height: var(--target-min);
   padding: var(--space-1) var(--space-5) var(--space-1) var(--space-1);
-  border: var(--outline-width) solid var(--color-dark-teal-20);
+  border: var(--line);
   border-radius: var(--radius-pill);
-  background: var(--bg-surface-glass);
-  box-shadow: var(--shadow-soft);
+  background: var(--surface-paper);
+  box-shadow: 0 var(--edge-sm) 0 var(--surface-paper-edge), 0 var(--edge-sm) 0 3px var(--color-dark-teal);
 }
 
 .name {
-  font-family: var(--font-heading);
+  font-family: var(--font-body);
   font-size: var(--font-size-player-name);
-  font-weight: 600;
+  font-weight: var(--weight-heavy);
   line-height: 1.1;
   color: var(--text-primary);
   max-width: 12ch;

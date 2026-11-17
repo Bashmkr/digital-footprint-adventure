@@ -30,8 +30,7 @@
 
 .ghostStar {
   position: absolute;
-  animation: bob 4.5s ease-in-out infinite;
-  filter: drop-shadow(0 0 8px rgb(254 204 86 / 0.45));
+  rotate: -8deg;
 }
 
 .star0 { left: 2%; top: 12%; }

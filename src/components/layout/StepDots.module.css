@@ -12,10 +12,10 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  border: var(--outline-width) solid var(--color-dark-teal-20);
+  border: var(--line);
   border-radius: 50%;
-  background: var(--color-white);
-  color: var(--text-secondary);
+  background: var(--color-deep-teal-700);
+  color: rgb(255 255 255 / 0.75);
   font-family: var(--font-heading);
   font-size: 22px;
   font-weight: 600;

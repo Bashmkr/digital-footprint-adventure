@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource/fredoka/500.css";
 import "@fontsource/fredoka/600.css";
-import "@fontsource/fredoka/700.css";
-import "@fontsource/nunito/600.css";
-import "@fontsource/nunito/700.css";
-import "@fontsource/nunito/800.css";
+import "@fontsource/nunito-sans/400.css";
+import "@fontsource/nunito-sans/600.css";
+import "@fontsource/nunito-sans/700.css";
+import "@fontsource/nunito-sans/800.css";
 import "./globals.css";
 import { PlayerProvider } from "@/lib/player";
 import { SoundProvider } from "@/lib/sound";

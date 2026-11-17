@@ -29,6 +29,11 @@ type WorldStripProps = {
 function CardBody({ world, index, state }: { world: World; index: number; state: WorldState }) {
   return (
     <>
+      {state === "ready" && (
+        <span className={styles.startTag} aria-hidden="true">
+          Start here
+        </span>
+      )}
       <span className={styles.frame}>
         <img
           src={world.thumb}
@@ -41,34 +46,28 @@ function CardBody({ world, index, state }: { world: World; index: number; state:
           style={{ objectPosition: world.focus }}
           loading="eager"
         />
-        <span className={styles.shine} aria-hidden="true" />
-        <span className={styles.number} aria-hidden="true">
-          {index + 1}
-        </span>
-        {state === "locked" ? (
+        <span className={styles.shade} aria-hidden="true" />
+        {state === "locked" && (
           <span className={styles.lock} aria-hidden="true">
-            <LockBadge size={44} />
-          </span>
-        ) : (
-          <span className={styles.star} aria-hidden="true">
-            <CyberStar size={30} state={state === "completed" ? "found" : "empty"} />
-            {state === "completed" && <span className={styles.check}>✓</span>}
-          </span>
-        )}
-        {state === "ready" && (
-          <span className={styles.startTag} aria-hidden="true">
-            Start here
+            <LockBadge size={52} />
           </span>
         )}
       </span>
-      <span className={styles.label} aria-hidden="true">
-        {world.name}
+      <span className={styles.plaque} aria-hidden="true">
+        <span className={styles.number}>{index + 1}</span>
+        <span className={styles.name}>{world.name}</span>
+        {state !== "locked" && (
+          <span className={styles.star}>
+            <CyberStar size={26} state={state === "completed" ? "found" : "empty"} />
+            {state === "completed" && <span className={styles.check}>✓</span>}
+          </span>
+        )}
       </span>
     </>
   );
 }
 
-/** The four adventure worlds as portal cards with ready / locked / completed states. */
+/** The four adventure worlds as doorway portals with ready / locked / completed states. */
 export function WorldStrip({ states = DEFAULT_STATES, onLockedTap }: WorldStripProps) {
   return (
     <ol className={styles.strip} aria-label="The four worlds of the adventure">

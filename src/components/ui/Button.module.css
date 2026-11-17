@@ -1,9 +1,13 @@
-/* Design system §7.1 — toy-block buttons: outline, gradient fill, solid bottom edge, gloss. */
+/*
+ * Design system §7.1 (v2.2): game-control buttons. Solid colour, one crisp
+ * dark outline and a chunky bottom edge that pushes in when pressed.
+ * No gloss gradient, no glow halo, no shine sweep.
+ */
 .button {
   --btn-bg: var(--color-bright-green);
   --btn-text: var(--color-dark-teal);
-  --btn-border: var(--stroke-outline);
   --btn-edge: var(--color-green-700);
+  --edge: var(--edge-lg);
 
   position: relative;
   display: inline-flex;
@@ -12,49 +16,44 @@
   gap: var(--space-3);
   min-width: 200px;
   height: var(--target-button);
-  padding: 0 40px;
-  margin-bottom: 6px; /* room for the bottom edge */
-  border: var(--outline-width) solid var(--btn-border);
-  border-radius: var(--radius-pill);
-  background: var(--btn-bg); /* fallback for older iPads */
-  background: linear-gradient(180deg, color-mix(in srgb, var(--btn-bg) 85%, white) 0%, var(--btn-bg) 100%);
+  padding: 0 36px;
+  margin-bottom: var(--edge); /* room for the bottom edge */
+  border: var(--line);
+  border-radius: var(--radius-md);
+  background: var(--btn-bg);
   color: var(--btn-text);
-  font-family: var(--font-heading);
+  font-family: var(--font-body);
   font-size: var(--font-size-button);
-  font-weight: 600;
-  letter-spacing: 0.5px;
+  font-weight: var(--weight-heavy);
+  letter-spacing: 0.2px;
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
-  box-shadow: var(--highlight-top), 0 6px 0 var(--btn-edge), var(--shadow-soft);
-  transition: transform var(--motion-fast), box-shadow var(--motion-fast), background var(--motion-fast);
+  box-shadow: 0 var(--edge) 0 var(--btn-edge), 0 var(--edge) 0 3px var(--color-dark-teal);
+  transition: transform 90ms ease-out, box-shadow 90ms ease-out, background-color var(--motion-fast);
 }
 
+/* Pressed: the button sinks onto its edge */
 .button:active {
-  transform: translateY(4px);
-  box-shadow: var(--highlight-top), 0 2px 0 var(--btn-edge);
+  transform: translateY(calc(var(--edge) - 1px));
+  box-shadow: 0 1px 0 var(--btn-edge), 0 1px 0 3px var(--color-dark-teal);
 }
 
 .button:focus-visible {
-  box-shadow: var(--highlight-top), 0 6px 0 var(--btn-edge), var(--focus-ring);
-}
-
-.button:active {
-  filter: brightness(0.96);
+  box-shadow: 0 var(--edge) 0 var(--btn-edge), 0 var(--edge) 0 3px var(--color-dark-teal), var(--focus-ring);
 }
 
 /* Not ready yet: flat grey, no edge. Tapping it gives a small "not yet" shake. */
 .button:disabled,
 .disabled,
 .disabled:active {
-  background: var(--state-disabled-bg);
+  background: #dfe7e9;
   color: var(--state-disabled-text);
-  border-color: var(--color-dark-teal-20);
+  border-color: rgb(7 61 75 / 0.3);
   box-shadow: none;
-  transform: none;
-  filter: none;
+  transform: translateY(calc(var(--edge) - 1px));
   cursor: not-allowed;
 }
 
@@ -76,11 +75,9 @@
 }
 
 .secondary {
-  --btn-bg: var(--color-white);
+  --btn-bg: var(--surface-paper);
   --btn-text: var(--color-deep-teal);
-  --btn-border: var(--color-deep-teal);
-  --btn-edge: var(--color-deep-teal-700);
-  background: var(--color-white);
+  --btn-edge: var(--surface-paper-edge);
 }
 
 .reward {
@@ -91,7 +88,7 @@
 .lg {
   height: 80px;
   min-width: 240px;
-  padding: 0 48px;
+  padding: 0 44px;
 }
 
 .fullWidth {
@@ -100,97 +97,40 @@
 
 .icon {
   flex: none;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
 }
 
-.label {
-  padding-top: 2px; /* optical centring for Fredoka */
-}
-
-/* Hero call-to-action: taller, deeper edge, glow halo, shine on hover */
+/* Hero call-to-action: taller, deeper edge, the icon in a round badge */
 .xl {
-  margin-bottom: 12px;
-  height: 96px;
+  --edge: 8px;
+  height: 92px;
   min-width: 300px;
-  padding: 0 44px 0 14px;
+  padding: 0 40px 0 12px;
   gap: var(--space-4);
-  font-size: clamp(28px, 22px + 0.7vw, 36px);
-  font-weight: 700;
-  border-width: 4px;
-  overflow: hidden;
-  box-shadow:
-    var(--highlight-top),
-    0 8px 0 var(--btn-edge),
-    0 8px 0 4px var(--color-dark-teal),
-    0 0 0 8px rgb(2 213 118 / 0.22),
-    0 18px 40px rgb(2 213 118 / 0.35);
+  border-radius: var(--radius-lg);
+  font-size: clamp(28px, 22px + 0.7vw, 34px);
 }
 
-.xl::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -60%;
-  width: 40%;
-  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.5), transparent);
-  transform: skewX(-20deg);
-  transition: left 600ms ease-out;
-  pointer-events: none;
-}
-
-.xl:active {
-  transform: translateY(6px);
-  box-shadow:
-    var(--highlight-top),
-    0 2px 0 var(--btn-edge),
-    0 2px 0 4px var(--color-dark-teal),
-    0 0 0 6px rgb(2 213 118 / 0.2);
-}
-
-.xl:focus-visible {
-  box-shadow:
-    var(--highlight-top),
-    0 8px 0 var(--btn-edge),
-    0 8px 0 4px var(--color-dark-teal),
-    var(--focus-ring);
-}
-
-/* Icon sits in its own glossy white disc */
 .xl .icon {
-  width: 64px;
-  height: 64px;
+  width: 62px;
+  height: 62px;
   padding: 13px;
-  border: 3px solid var(--color-dark-teal);
+  border: var(--line);
   border-radius: 50%;
-  background: var(--color-white);
+  background: var(--surface-paper);
   color: var(--color-coral);
-  box-shadow: inset 0 -5px 0 var(--color-cyan-100);
 }
 
-/* Hover effects only for a mouse or trackpad, never needed on touch screens */
+/* Hover only for a mouse or trackpad (never needed on touch screens) */
 @media (hover: hover) and (pointer: fine) {
   .button:hover:not(:active):not(.disabled) {
     transform: translateY(-2px);
-    box-shadow: var(--highlight-top), 0 8px 0 var(--btn-edge), var(--shadow-soft);
+    box-shadow: 0 calc(var(--edge) + 2px) 0 var(--btn-edge), 0 calc(var(--edge) + 2px) 0 3px var(--color-dark-teal);
+    background: color-mix(in srgb, var(--btn-bg) 92%, white);
   }
+}
 
-  .secondary:hover:not(.disabled) {
-    background: var(--color-cyan-100);
-  }
-
-  .xl:hover:not(:active) {
-    transform: translateY(-3px);
-    box-shadow:
-      var(--highlight-top),
-      0 11px 0 var(--btn-edge),
-      0 11px 0 4px var(--color-dark-teal),
-      0 0 0 12px rgb(2 213 118 / 0.25),
-      0 22px 44px rgb(2 213 118 / 0.45);
-  }
-
-  .xl:hover::before {
-    left: 120%;
-  }
+.label {
+  padding-top: 1px;
 }

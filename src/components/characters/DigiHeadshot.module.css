@@ -6,5 +6,5 @@
   background-repeat: no-repeat;
   background-size: cover;
   background-position: center;
-  box-shadow: 0 0 0 3px var(--color-dark-teal), 0 8px 18px rgb(7 61 75 / 0.35);
+  box-shadow: 0 0 0 3px var(--color-dark-teal);
 }

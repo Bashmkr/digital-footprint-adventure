@@ -103,14 +103,11 @@
   max-width: 980px;
   justify-self: center;
   padding: clamp(20px, 2.4vw, 36px);
-  border: 4px solid var(--color-white);
+  border: var(--line);
   border-radius: var(--radius-lg);
-  background: var(--bg-surface);
+  background: var(--surface-paper);
   color: var(--text-primary);
-  box-shadow:
-    0 0 0 3px var(--color-dark-teal),
-    0 14px 0 3px rgb(4 30 38 / 0.35),
-    0 30px 60px rgb(0 0 0 / 0.3);
+  box-shadow: 0 var(--edge-lg) 0 var(--surface-paper-edge), 0 var(--edge-lg) 0 3px var(--color-dark-teal), var(--shadow-drop);
 }
 
 .step {
@@ -151,7 +148,7 @@
 
 .hint {
   font-size: var(--font-size-body);
-  font-weight: 800;
+  font-weight: var(--weight-regular);
   color: var(--text-secondary);
 }
 
@@ -170,12 +167,12 @@
   border-radius: var(--radius-pill);
   background: var(--color-green-100);
   font-size: var(--font-size-body);
-  font-weight: 800;
+  font-weight: var(--weight-medium);
 }
 
 .roomChip strong {
   font-family: var(--font-heading);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 2px;
 }
 
@@ -196,15 +193,15 @@
   gap: var(--space-2);
   min-height: var(--target-min);
   padding: 0 var(--space-4);
-  border: 2px solid var(--color-deep-teal);
+  border: var(--line);
   border-radius: var(--radius-pill);
-  background: var(--color-white);
+  background: var(--surface-paper);
   color: var(--color-deep-teal);
-  font-family: var(--font-heading);
+  font-family: var(--font-body);
   font-size: var(--font-size-body);
-  font-weight: 600;
+  font-weight: var(--weight-heavy);
   cursor: pointer;
-  box-shadow: 0 4px 0 var(--color-dark-teal-20);
+  box-shadow: 0 var(--edge-sm) 0 var(--surface-paper-edge), 0 var(--edge-sm) 0 3px var(--color-dark-teal);
   transition: transform var(--motion-fast), box-shadow var(--motion-fast);
 }
 
