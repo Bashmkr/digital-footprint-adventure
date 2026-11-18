@@ -1,3 +1,11 @@
+# What changed: World 01 art, Batch 1 Environments (18 Nov 2026)
+
+The illustrated forest background you uploaded now sits behind the World 01 story and Missions 1 to 3, on Chromebook and iPad in both orientations. It starts faded and regains colour as missions are finished, as before. Gameplay, questions, scoring, saving and progression are unchanged. The Final Challenge and the reward still use the same background until the Ancient Tree and Restored Forest backgrounds arrive.
+
+- New files: `public/assets/worlds/footprint-forest/environments/ff-bg-exploration-*.webp` (640, 1366, 1672 wide) and a `.jpg` fallback, `src/lib/missions/forestArt.ts`
+- Changed files: `src/lib/missions/types.ts`, `src/lib/missions/footprintForest.ts`, `src/components/screens/WorldMissionScreen.tsx`
+- Update the same way: unzip, `npm install`, `npm run build`, deploy. No new settings.
+
 # What changed: World 01 Footprint Forest gameplay (18 Nov 2026)
 
 World 01 is now fully playable, from entering Footprint Forest to earning the first Cyber Star and unlocking Privacy Castle. Worlds 02 to 04 still show "coming soon". The landing, join, Lobby, room codes, map and World Introduction screens work as before. Nothing changed in the backend, the database or Supabase.
