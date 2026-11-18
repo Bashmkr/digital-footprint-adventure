@@ -35,7 +35,8 @@ Other checks: `npm run lint` and `npm run typecheck`.
 | `/lobby` | Lobby | Digi and the chosen explorer by the Footprint Forest portal ("Next stop"). Tap Digi, the explorer or the stars for short reactions. Shows the room, the status steps (joined → waiting for your teacher → adventure starts) and "Your crew" with empty seats. **Leave** asks for confirmation |
 | `/map` | Island map | The uploaded map artwork with four tappable islands. The open island has a yellow ring light, a play marker and Digi next to it. Locked islands are grey with a lock (tap: Digi says which world to finish first). Finished islands show a star, and the footprints between finished islands light up |
 | `/world/<world>` | World Introduction | The world's own artwork, "World 01", the title, Digi's welcome, one learning goal, three topics, **Start Mission** and **Back to Map**. A locked world's link sends you back to the map |
-| `/world/<world>/mission` | Mission (coming soon) | Placeholder until the missions are built. In preview mode it also has **Finish mission (preview)** |
+| `/world/footprint-forest/mission` | World 01 gameplay | Story, then 4 missions (Footprint Detective, Sort the Footprints, Follow the Digital Trail, Final Challenge: Restore the Forest), the Cyber Star reward and the choice of map or Privacy Castle |
+| `/world/<other world>/mission` | Mission (coming soon) | Placeholder until those worlds are built. In preview mode it also has **Finish mission (preview)** |
 
 World ids: `footprint-forest`, `privacy-castle`, `password-mountain`, `cyber-hero-island`.
 
@@ -46,7 +47,8 @@ Join details and progress are kept only in the browser tab (`sessionStorage`). O
 Add `?preview=1` to any link (for example `/lobby?preview=1`). It stays on for that browser tab, and `?preview=0` turns it off. Students never see these buttons.
 
 - The Lobby shows **Teacher started (preview)** in the corner, which opens the map. Later, the teacher's real Start button will do this.
-- The mission screen shows **Finish mission (preview)**. It marks the world finished, adds a Cyber Star and unlocks the next island.
+- World 01 shows **Skip (preview)** in the mission bar, which finishes the current mission at once.
+- The other worlds' mission screens show **Finish mission (preview)**. It marks the world finished, adds a Cyber Star and unlocks the next island.
 
 ## Island map: artwork and logic are separate
 
@@ -110,9 +112,29 @@ Add `?preview=1` to any link (for example `/lobby?preview=1`). It stays on for t
 
 Each World Introduction also uses its own pose and its own tap line, so Digi does not look the same on every screen.
 
+## World 01: Footprint Forest
+
+All the words, answers and Digi lines are in `src/lib/missions/footprintForest.ts`. The mission components only read that file, so Worlds 02–04 reuse them with their own content file (add it to `WORLD_MISSIONS` in `src/lib/missions/index.ts`).
+
+| Step | Game mechanic | Component |
+|---|---|---|
+| Story | "The footprints are gone!" card | `StoryCard` |
+| Mission 1: Footprint Detective | Click to discover: 6 picture tiles, find the 3 online ones | `DiscoverGrid` |
+| Mission 2: Sort the Footprints | Drag and drop (mouse, finger or pen), or tap a basket: Active / Passive | `SortDeck` |
+| Mission 3: Follow the Digital Trail | Scenario signposts along a path; each right answer lights a stretch | `TrailQuiz` |
+| Final Challenge: Restore the Forest | Three leaf answers per question; each right answer brightens the forest | `ChallengeQuiz` |
+| Reward | Celebration, star flies to the counter, Privacy Castle opens, then Explore the Map or Go to Privacy Castle | `RewardOverlay`, `FlyingStar`, `NextChoice` |
+
+- **The forest comes back to life:** the artwork starts faded and gets more colour after every mission, and full colour when the forest is restored.
+- **No penalties:** wrong answers get a gentle hint from Digi and the child tries again. No timers, nothing is taken away.
+- **Saving:** the mission a student is on is saved in the tab (`dfa.missions`). Leaving for the map and coming back resumes at the start of that mission. Finishing the world saves it in `dfa.progress` and adds the Cyber Star. Playing it again earns no extra star.
+- **Pictures:** the activity tiles and cards use the rounded icon set as picture symbols. To use illustrations, add `image: "/assets/…"` to an item in `footprintForest.ts`.
+
 ## Reward sequence
 
-When a world is finished, the map plays: the "Cyber Star found!" celebration (rays, sparkles, Digi Excited, Continue), then the star flies into the Cyber Stars counter, which bounces up by one. Then the next island's lock pops off, the island fades from grey to colour, and Digi walks over and says the new island is open. With reduced motion turned on, the same steps happen without movement.
+When a world without its own missions yet is finished (preview), the map plays: the "Cyber Star found!" celebration (rays, sparkles, Digi Excited, Continue), then the star flies into the Cyber Stars counter, which bounces up by one. Then the next island's lock pops off, the island fades from grey to colour, and Digi walks over and says the new island is open. With reduced motion turned on, the same steps happen without movement.
+
+After World 01 the star is celebrated in the forest, so the map plays only the unlock (no second dialog).
 
 ## What works now and what needs the backend
 
@@ -125,9 +147,9 @@ When a world is finished, the map plays: the "Cyber Star found!" celebration (ra
 | "Waiting for your teacher" | Shown (preview button opens the map) | Teacher pressing Start to move everyone to the map |
 | Island map: taps, locks, stars, trail, Digi | Works | — |
 | World Introduction screens | Works | — |
-| Missions | "Coming soon" screen | Built in the next phase |
+| Missions | World 01 playable; Worlds 02–04 "coming soon" | Teacher pause and reveal (approved for later) |
 | Progress: locked / open / finished, Cyber Stars | Works in the tab (preview finishes a world) | Saving progress per student, and the teacher moving the class on |
-| Digi recorded voice | System ready, no clips yet | Only the 33 audio files |
+| Digi recorded voice | System ready, no clips yet | Only the 73 audio files |
 
 ## Project structure
 
@@ -146,13 +168,15 @@ src/
     player.tsx            join details (React context + sessionStorage)
     validation.ts         room code (6 digits) and nickname rules
     roomLink.ts           room link builder / reader (QR-ready)
-    digiLines.ts          Digi's 33 lines and their audio file names
+    digiLines.ts          Digi's 73 lines and their audio file names
     digiReactions.ts      which line and pose Digi uses for each game moment
     sfx.ts                UI and reward sounds (soft built-in tones; real files can replace them)
     sound.tsx             one sound switch for UI sounds and Digi's voice (mute remembered per tab)
     mapArt.ts             the island map artwork and every position on it (swap art here)
     progress.tsx          locked / open / finished worlds and Cyber Stars (sessionStorage)
     worldContent.ts       each world's learning goal, topics and Digi lines
+    missions/             mission content and logic: types.ts (building blocks), footprintForest.ts (World 01 words,
+                          answers and Digi lines), forestLines.ts, missionProgress.ts (resume point), useDigiGuide.ts
     preview.ts            ?preview=1 test mode
   components/
     ui/                   Button, Icon, Dialog, SpeakerButton, SoundToggle, TextField
@@ -161,7 +185,8 @@ src/
     characters/           Digi, TappableDigi, TappableExplorer, LobbyStage, SpeechBubble, headshots, PlayerBadge
     layout/               AdventureFrame, AdventureBackdrop, GameHeader, Wordmark, WorldStrip, StepDots
     map/                  IslandMap (islands, plaques, locks, stars, trail, Digi)
-    screens/              WelcomeScreen, JoinScreen, LobbyScreen, MapScreen, WorldIntroScreen, MissionSoonScreen
+    missions/             MissionShell, MissionTrail, DiscoverGrid, SortDeck, TrailQuiz, ChallengeQuiz, MissionPanels
+    screens/              WelcomeScreen, JoinScreen, LobbyScreen, MapScreen, WorldIntroScreen, WorldMissionScreen, MissionSoonScreen
 ```
 
 ## Fonts and icons

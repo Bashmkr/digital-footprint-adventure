@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { Digi } from "@/components/characters/Digi";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
-import { DIGI_LINES } from "@/lib/digiLines";
+import { DIGI_LINES, type DigiLineId, type DigiMood } from "@/lib/digiLines";
 import { DIGI_REACTIONS } from "@/lib/digiReactions";
 import { useSound } from "@/lib/sound";
 import { CyberStar } from "./CyberStar";
@@ -17,6 +17,15 @@ type RewardOverlayProps = {
   worldLabel: string;
   /** Called with the star's position on screen, so it can fly to the counter. */
   onContinue: (from: DOMRect | null) => void;
+  /** Dialog title (default "Cyber Star found!"). */
+  title?: string;
+  /** Digi's line and pose (default: the Star earned reaction). */
+  line?: DigiLineId;
+  mood?: DigiMood;
+  /** Button label (default "Continue"). */
+  action?: string;
+  /** Show the big star (false when no new star is earned). */
+  star?: boolean;
 };
 
 /** Little stars bursting out once from behind the big star. */
@@ -26,10 +35,10 @@ const BURST = Array.from({ length: 12 }, (_, i) => ({ angle: i * 30, dist: 90 + 
  * Star celebration after a world is finished: a big Cyber Star with a burst,
  * Digi cheering (Excited), and one clear Continue button back to the map.
  */
-export function RewardOverlay({ open, worldLabel, onContinue }: RewardOverlayProps) {
+export function RewardOverlay({ open, worldLabel, onContinue, title = "Cyber Star found!", line, mood, action = "Continue", star: showStar = true }: RewardOverlayProps) {
   const star = useRef<HTMLSpanElement>(null);
   const { play, say } = useSound();
-  const reaction = DIGI_REACTIONS.starEarned;
+  const reaction = { line: line ?? DIGI_REACTIONS.starEarned.line, mood: mood ?? DIGI_REACTIONS.starEarned.mood };
 
   useEffect(() => {
     if (!open) return;
@@ -43,7 +52,7 @@ export function RewardOverlay({ open, worldLabel, onContinue }: RewardOverlayPro
     <Dialog
       open={open}
       onClose={done}
-      title="Cyber Star found!"
+      title={title}
       badge={
         <span className={styles.burst} aria-hidden="true">
           <span className={styles.rays} />
@@ -57,14 +66,14 @@ export function RewardOverlay({ open, worldLabel, onContinue }: RewardOverlayPro
             </span>
           ))}
           <span className={styles.star} ref={star}>
-            <CyberStar size={132} />
+            {showStar ? <CyberStar size={132} /> : <Sparkle size={110} color="#FECC56" />}
           </span>
         </span>
       }
       actions={
         <span className={styles.actions}>
           <Button size="xl" variant="reward" icon="next" iconPosition="end" sound={null} onClick={done} autoFocus>
-            Continue
+            {action}
           </Button>
         </span>
       }

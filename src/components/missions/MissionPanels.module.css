@@ -1,0 +1,113 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(10px, 1.8dvh, 20px);
+  width: 100%;
+  max-width: 720px;
+  margin: auto;
+  padding: clamp(18px, 3dvh, 36px) clamp(20px, 3vw, 44px);
+  border: var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-paper);
+  color: var(--text-primary);
+  text-align: center;
+  box-shadow: 0 var(--edge-lg) 0 var(--surface-paper-edge), 0 var(--edge-lg) 0 3px var(--color-dark-teal), var(--shadow-drop);
+  animation: panelIn 420ms ease-out both;
+}
+
+.story {
+  border-top: 12px solid var(--color-bright-green);
+}
+
+.complete {
+  border-top: 12px solid var(--color-warm-yellow);
+}
+
+.choice {
+  border-top: 12px solid var(--color-purple);
+}
+
+.prints {
+  display: flex;
+  gap: 6px;
+}
+
+.newPrint {
+  animation: printIn 700ms ease-out both;
+  filter: drop-shadow(0 0 8px rgb(2 213 118 / 0.9));
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-level-title);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--text-brand);
+}
+
+.text {
+  margin: 0;
+  max-width: 34ch;
+  font-size: var(--font-size-instruction);
+  font-weight: var(--weight-medium);
+  line-height: 1.35;
+}
+
+/* The next world's sign, with its padlock popping off */
+.unlock {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 120px;
+  height: 120px;
+  border: var(--line);
+  border-radius: 50%;
+  background: var(--next);
+  color: var(--color-white);
+  box-shadow: 0 var(--edge-sm) 0 var(--color-dark-teal);
+  animation: openUp 900ms 300ms ease-out both;
+}
+
+.lock {
+  position: absolute;
+  right: -14px;
+  top: -10px;
+  animation: lockOff 1s 500ms ease-in forwards;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+@keyframes panelIn {
+  from { transform: translateY(14px) scale(0.98); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@keyframes printIn {
+  0% { transform: scale(0); }
+  60% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+@keyframes openUp {
+  0% { filter: grayscale(1); transform: scale(0.9); }
+  60% { transform: scale(1.08); }
+  100% { filter: none; transform: none; }
+}
+
+@keyframes lockOff {
+  0% { transform: none; opacity: 1; }
+  30% { transform: translateY(-10px) rotate(-12deg); opacity: 1; }
+  100% { transform: translate(30px, 60px) rotate(40deg); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel, .newPrint, .unlock { animation: none; }
+  .lock { display: none; }
+}

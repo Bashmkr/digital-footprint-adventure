@@ -53,6 +53,7 @@
 /* World Introduction screens: the world in full colour, with a light shade
    only behind the HUD so the header stays readable */
 .clear .scene {
+  transition: filter 1.6s ease-out;
   inset: 0;
   width: 100%;
   height: 100%;

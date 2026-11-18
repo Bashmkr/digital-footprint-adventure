@@ -54,3 +54,8 @@
   max-width: none;
   height: 100dvh;
 }
+
+/* Game screens: exactly one screen tall, the content shrinks to fit */
+.fixed {
+  height: 100dvh;
+}

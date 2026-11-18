@@ -1,0 +1,59 @@
+.trail {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: var(--line);
+  border-radius: 50%;
+  background: var(--color-deep-teal-700);
+  color: rgb(255 255 255 / 0.7);
+  flex: none;
+}
+
+/* Little dotted path between the steps */
+.step + .step::before {
+  content: "";
+  position: absolute;
+  right: calc(100% + 3px);
+  top: 50%;
+  width: 7px;
+  border-top: 3px dotted rgb(255 255 255 / 0.6);
+}
+
+.n {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.current {
+  background: var(--color-warm-yellow);
+  color: var(--color-dark-teal);
+  box-shadow: 0 0 0 4px rgb(254 204 86 / 0.4);
+}
+
+.done {
+  background: var(--surface-paper);
+  animation: stepIn 500ms ease-out both;
+}
+
+@keyframes stepIn {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .done { animation: none; }
+}

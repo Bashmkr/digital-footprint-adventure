@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MissionSoonScreen } from "@/components/screens/MissionSoonScreen";
+import { WorldMissionScreen } from "@/components/screens/WorldMissionScreen";
+import { WORLD_MISSIONS } from "@/lib/missions";
 import { WORLDS, type WorldId } from "@/lib/assets";
 
 type Params = { params: Promise<{ worldId: string }> };
@@ -19,5 +21,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function MissionPage({ params }: Params) {
   const world = find((await params).worldId);
   if (!world) notFound();
-  return <MissionSoonScreen worldId={world.id as WorldId} />;
+  const id = world.id as WorldId;
+  const content = WORLD_MISSIONS[id];
+  return content ? <WorldMissionScreen worldId={id} content={content} /> : <MissionSoonScreen worldId={id} />;
 }

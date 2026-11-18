@@ -1,0 +1,132 @@
+.back {
+  white-space: nowrap;
+}
+
+.shell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.6dvh, 20px);
+  min-height: 0;
+}
+
+/* Trail, mission name and instruction on one dark plaque */
+.top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px var(--space-5);
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 8px var(--space-5) 8px 10px;
+  border: var(--line);
+  border-radius: 40px;
+  background: var(--color-deep-teal-700);
+  box-shadow: 0 var(--edge-sm) 0 #031f27;
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(24px, 1vw + 14px, 30px);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--color-white);
+}
+
+.instruction {
+  margin: 0;
+  font-size: var(--font-size-instruction);
+  font-weight: var(--weight-bold);
+  line-height: 1.25;
+  color: var(--color-warm-yellow);
+}
+
+/* Digi on the left, the activity on the right */
+.stage {
+  flex: 1;
+  display: grid;
+  grid-template-columns: clamp(230px, 22vw, 330px) minmax(0, 1fr);
+  gap: clamp(12px, 2vw, 32px);
+  min-height: 0;
+}
+
+.guide {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-4);
+  min-height: 0;
+}
+
+.bubble {
+  max-width: none;
+  padding: var(--space-4) var(--space-4) var(--space-3) var(--space-5);
+}
+
+.bubble p {
+  font-size: clamp(20px, 0.5vw + 15px, 24px);
+}
+
+.stand {
+  flex: 1;
+  min-height: 120px;
+  max-height: 340px;
+  display: flex;
+  justify-content: center;
+}
+
+.digi {
+  height: 100%;
+  width: max-content;
+}
+
+.play {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+.skip {
+  min-height: 64px;
+  padding: 0 18px;
+  border: 2px dashed var(--color-white);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-white);
+  font: inherit;
+  font-size: 20px;
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+
+/* Portrait iPads: the activity on top, Digi and his line in a row underneath */
+@media (orientation: portrait), (max-width: 899px) {
+  .top {
+    align-self: stretch;
+    border-radius: var(--radius-md);
+  }
+  .stage {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .guide {
+    order: 2;
+    flex-direction: row-reverse;
+    align-items: flex-end;
+  }
+  .bubble {
+    flex: 1;
+    align-self: center;
+  }
+  .bubble::after {
+    display: none;
+  }
+  .stand {
+    flex: none;
+    height: min(17dvh, 200px);
+    min-height: 0;
+  }
+}

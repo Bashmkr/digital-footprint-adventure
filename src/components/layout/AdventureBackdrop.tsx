@@ -40,9 +40,11 @@ type AdventureBackdropProps = {
    * "clear": the world in full colour, for World Introduction screens.
    */
   variant?: "dusk" | "clear";
+  /** CSS filter on the artwork (clear scenes only); changes fade in slowly. */
+  filter?: string;
 };
 
-export function AdventureBackdrop({ scene, variant = "dusk" }: AdventureBackdropProps) {
+export function AdventureBackdrop({ scene, variant = "dusk", filter }: AdventureBackdropProps) {
   const forest = WORLDS[0];
   const art = scene ?? { src: forest.medium, srcSet: `${forest.thumb} 640w, ${forest.medium} 1366w`, position: "50% 70%" };
   const clear = variant === "clear";
@@ -54,7 +56,7 @@ export function AdventureBackdrop({ scene, variant = "dusk" }: AdventureBackdrop
         srcSet={art.srcSet}
         sizes={clear ? "100vw" : "60vw"}
         alt=""
-        style={{ objectPosition: art.position ?? "50% 50%" }}
+        style={{ objectPosition: art.position ?? "50% 50%", ...(clear && filter ? { filter } : {}) }}
       />
       <div className={styles.tint} />
       {!clear && !scene && (

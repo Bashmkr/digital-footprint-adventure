@@ -25,7 +25,10 @@ type ProgressContextValue = {
   current: WorldId | null;
   /** The world finished most recently in this tab (to celebrate on the map once). */
   justCompleted: WorldId | null;
-  completeWorld: (id: WorldId) => void;
+  /** True when the star was already celebrated inside the world, so the map only shows the unlock. */
+  justCelebrated: boolean;
+  /** Marks a world finished. `celebrated`: the world already showed its own star celebration. */
+  completeWorld: (id: WorldId, opts?: { celebrated?: boolean }) => void;
   clearJustCompleted: () => void;
 };
 
@@ -43,6 +46,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
   const owner = ownerOf(player);
   const [completed, setCompleted] = useState<WorldId[]>([]);
   const [justCompleted, setJustCompleted] = useState<WorldId | null>(null);
+  const [justCelebrated, setJustCelebrated] = useState(false);
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
 
   // Load progress for this student; a different student (or no student) starts fresh.
@@ -85,7 +89,9 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
   );
 
   const completeWorld = useCallback(
-    (id: WorldId) => {
+    (id: WorldId, opts?: { celebrated?: boolean }) => {
+      // Playing a finished world again earns no new star and shows no unlock.
+      if (completed.includes(id)) return;
       setCompleted((prev) => {
         if (prev.includes(id)) return prev;
         const next = ORDER.filter((w) => w === id || prev.includes(w));
@@ -93,8 +99,9 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
         return next;
       });
       setJustCompleted(id);
+      setJustCelebrated(Boolean(opts?.celebrated));
     },
-    [save],
+    [save, completed],
   );
 
   const value = useMemo<ProgressContextValue>(() => {
@@ -106,10 +113,14 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       stateOf,
       current,
       justCompleted,
+      justCelebrated,
       completeWorld,
-      clearJustCompleted: () => setJustCompleted(null),
+      clearJustCompleted: () => {
+        setJustCompleted(null);
+        setJustCelebrated(false);
+      },
     };
-  }, [completed, ready, loadedFor, owner, stateOf, justCompleted, completeWorld]);
+  }, [completed, ready, loadedFor, owner, stateOf, justCompleted, justCelebrated, completeWorld]);
 
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;
 }

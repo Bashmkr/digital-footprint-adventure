@@ -10,16 +10,20 @@ type AdventureFrameProps = {
   sceneVariant?: "dusk" | "clear";
   /** Full-screen content with the header floating on top (the island map). */
   immersive?: boolean;
+  /** CSS filter on the artwork (e.g. a faded forest that comes back to life). */
+  sceneFilter?: string;
+  /** Exactly one screen tall: the content must fit (game screens). */
+  fixed?: boolean;
 };
 
 /**
  * Shared full-screen frame for the student screens (Landing, Join, Lobby):
  * layered adventure backdrop, a game header row and the main area.
  */
-export function AdventureFrame({ header, children, className, scene, sceneVariant, immersive = false }: AdventureFrameProps) {
+export function AdventureFrame({ header, children, className, scene, sceneVariant, immersive = false, sceneFilter, fixed = false }: AdventureFrameProps) {
   return (
-    <div className={[styles.page, immersive ? styles.immersive : ""].join(" ")}>
-      <AdventureBackdrop scene={scene} variant={sceneVariant} />
+    <div className={[styles.page, immersive ? styles.immersive : "", fixed ? styles.fixed : ""].join(" ")}>
+      <AdventureBackdrop scene={scene} variant={sceneVariant} filter={sceneFilter} />
       <header className={styles.header}>{header}</header>
       <main className={[styles.main, className ?? ""].join(" ")}>{children}</main>
     </div>

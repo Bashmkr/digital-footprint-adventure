@@ -6,6 +6,8 @@
  * Speaker buttons and the sound toggle appear automatically once clips exist.
  */
 
+import { FOREST_LINES, type ForestLineId } from "./missions/forestLines";
+
 export type DigiLineId =
   | "welcome"
   | "lockedWorld"
@@ -39,7 +41,8 @@ export type DigiLineId =
   | "tapForest"
   | "tapCastle"
   | "tapMountain"
-  | "tapIsland";
+  | "tapIsland"
+  | ForestLineId;
 
 /**
  * Digi's expression states. Each one shows an approved squirrel pose plus a
@@ -83,6 +86,7 @@ export const DIGI_LINES: Record<DigiLineId, DigiLine> = {
   tapCastle: { text: "Some things are just for me and my family.", file: "31-tap-castle.mp3", mood: "happy" },
   tapMountain: { text: "Shh! Passwords are secrets.", file: "32-tap-mountain.mp3", mood: "thinking" },
   tapIsland: { text: "Kind words make bright footprints!", file: "33-tap-island.mp3", mood: "excited" },
+  ...FOREST_LINES,
 };
 
 /** Lines whose MP3 file has been added. Empty until Digi's voice is recorded. */

@@ -44,13 +44,15 @@ type Phase = "idle" | "reward" | "flying" | "unlocking";
 export function MapScreen() {
   const router = useRouter();
   const { player, ready } = usePlayer();
-  const { loaded, stars, stateOf, current, justCompleted, clearJustCompleted } = useProgress();
+  const { loaded, stars, stateOf, current, justCompleted, justCelebrated, clearJustCompleted } = useProgress();
   const { say, play } = useSound();
   const avatar = getAvatar(player?.avatarId);
   const moodTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const greeted = useRef(false);
-  const [line, setLine] = useState<DigiLineId>("mapStart");
+  // Coming back from a world that already celebrated its star: start straight on the unlock.
+  const celebratedNow = justCompleted && justCelebrated ? justCompleted : null;
+  const [line, setLine] = useState<DigiLineId>(celebratedNow ? DIGI_REACTIONS.starEarned.line : "mapStart");
   const [reacting, setReacting] = useState(true);
   const [phase, setPhase] = useState<Phase>("idle");
   const [rewardWorld, setRewardWorld] = useState<WorldId | null>(null);
@@ -59,15 +61,39 @@ export function MapScreen() {
   const [bump, setBump] = useState(0);
   const [celebrate, setCelebrate] = useState<WorldId | null>(null);
   const [unlocking, setUnlocking] = useState<WorldId | null>(null);
-  const [digiAt, setDigiAt] = useState<WorldId>(current ?? LAST);
+  // An island that should still look locked for a moment before it opens.
+  const [holdLocked, setHoldLocked] = useState<WorldId | null>(celebratedNow ? nextOf(celebratedNow) : null);
+  const [digiAt, setDigiAt] = useState<WorldId>(celebratedNow ?? current ?? LAST);
 
   useEffect(() => {
     if (ready && (!player || !avatar)) router.replace("/join");
   }, [ready, player, avatar, router]);
 
-  const later = (fn: () => void, ms: number) => {
-    timers.current.push(setTimeout(fn, ms));
-  };
+  /** The next island opens: lock off, colour in, Digi walks over (Happy). */
+  const startUnlock = useCallback(
+    (next: WorldId) => {
+      setPhase("unlocking");
+      setUnlocking(next);
+      timers.current.push(setTimeout(() => play("unlock"), 250));
+      timers.current.push(
+        setTimeout(() => {
+          setDigiAt(next);
+          setLine(DIGI_REACTIONS.worldUnlocked.line);
+          setReacting(true);
+          say(DIGI_REACTIONS.worldUnlocked.line);
+          if (moodTimer.current) clearTimeout(moodTimer.current);
+          moodTimer.current = setTimeout(() => setReacting(false), MOOD_MS);
+        }, 700),
+      );
+      timers.current.push(
+        setTimeout(() => {
+          setUnlocking(null);
+          setPhase("idle");
+        }, 2600),
+      );
+    },
+    [play, say],
+  );
 
   const speak = useCallback(
     (id: DigiLineId) => {
@@ -84,8 +110,29 @@ export function MapScreen() {
   useEffect(() => {
     if (!player || !loaded || greeted.current) return;
     greeted.current = true;
-    if (justCompleted) {
+    if (justCompleted && justCelebrated) {
+      // The star was already celebrated in the world: show only the unlock here.
+      const next = nextOf(justCompleted);
       // eslint-disable-next-line react-hooks/set-state-in-effect
+      setDigiAt(justCompleted);
+      setCelebrate(justCompleted);
+      clearJustCompleted();
+      if (next) {
+        setHoldLocked(next);
+        timers.current.push(
+          setTimeout(() => {
+            setHoldLocked(null);
+            startUnlock(next);
+          }, 500),
+        );
+      }
+      else {
+        setLine(DIGI_REACTIONS.allStars.line);
+        say(DIGI_REACTIONS.allStars.line);
+      }
+      return;
+    }
+    if (justCompleted) {
       setRewardWorld(justCompleted);
       setShownStars(Math.max(0, stars - 1));
       setDigiAt(justCompleted);
@@ -99,7 +146,7 @@ export function MapScreen() {
     setLine(first);
     say(first);
     moodTimer.current = setTimeout(() => setReacting(false), MOOD_MS);
-  }, [player, loaded, justCompleted, current, stars, say, clearJustCompleted]);
+  }, [player, loaded, justCompleted, justCelebrated, current, stars, say, clearJustCompleted, startUnlock]);
 
   useEffect(
     () => () => {
@@ -120,7 +167,7 @@ export function MapScreen() {
   const next = rewardWorld ? nextOf(rewardWorld) : null;
   const holding = phase === "reward" || phase === "flying";
   // While the reward plays, the next island still looks locked until it opens.
-  const shownState = (id: WorldId): WorldState => (holding && id === next ? "locked" : stateOf(id));
+  const shownState = (id: WorldId): WorldState => ((holding && id === next) || id === holdLocked ? "locked" : stateOf(id));
 
   const onContinue = (from: DOMRect | null) => {
     if (phase !== "reward") return;
@@ -139,17 +186,7 @@ export function MapScreen() {
       speak(DIGI_REACTIONS.allStars.line);
       return;
     }
-    setPhase("unlocking");
-    setUnlocking(next);
-    later(() => play("unlock"), 250);
-    later(() => {
-      setDigiAt(next);
-      speak(DIGI_REACTIONS.worldUnlocked.line);
-    }, 700);
-    later(() => {
-      setUnlocking(null);
-      setPhase("idle");
-    }, 2600);
+    startUnlock(next);
   };
 
   const onIsland = (id: WorldId, state: WorldState) => {
@@ -184,7 +221,7 @@ export function MapScreen() {
       <h1 className="visually-hidden">Adventure map</h1>
       <IslandMap
         stateOf={shownState}
-        current={holding ? null : current}
+        current={holding || holdLocked ? null : current}
         digiAt={digiAt}
         celebrate={celebrate}
         unlocking={unlocking}

@@ -45,3 +45,43 @@ Speaker buttons and the sound on/off toggle appear by themselves once at least o
 | tapCastle | 31-tap-castle.mp3 | Some things are just for me and my family. |
 | tapMountain | 32-tap-mountain.mp3 | Shh! Passwords are secrets. |
 | tapIsland | 33-tap-island.mp3 | Kind words make bright footprints! |
+| forestStory | 34-forest-story.mp3 | Oh no! The magic footprints have gone. Can you help me bring them back? |
+| detectIntro | 35-detect-intro.mp3 | We leave digital footprints when we go online. Find the 3 online things! |
+| detectVideo | 36-detect-video.mp3 | Yes! Watching a video is online. Footprint found! |
+| detectPhoto | 37-detect-photo.mp3 | Yes! Posting a photo is online. Footprint found! |
+| detectComment | 38-detect-comment.mp3 | Yes! A comment on a video is online. Footprint found! |
+| detectFootball | 39-detect-football.mp3 | Football is fun! But it is not online. Try another one. |
+| detectApple | 40-detect-apple.mp3 | Yum! Eating an apple is not online. Try another one. |
+| detectToy | 41-detect-toy.mp3 | Toys are fun! But playing with a toy is not online. |
+| detectDone | 42-detect-done.mp3 | You found all 3 digital footprints! Great detective work! |
+| sortIntro | 43-sort-intro.mp3 | Some footprints we make by choice. Some are saved for us. Let's sort them! |
+| sortPhoto | 44-sort-photo.mp3 | Yes! You choose to post a photo. That is active. |
+| sortComment | 45-sort-comment.mp3 | Yes! You choose to write a comment. That is active. |
+| sortLike | 46-sort-like.mp3 | Yes! You choose to tap Like. That is active. |
+| sortVisit | 47-sort-visit.mp3 | Yes! The website saves your visit by itself. That is passive. |
+| sortRemember | 48-sort-remember.mp3 | Yes! The website remembers by itself. That is passive. |
+| sortLocation | 49-sort-location.mp3 | Yes! The app collects it by itself. That is passive. |
+| sortNotActive | 50-sort-not-active.mp3 | Good try! Did you choose to do it? This one happens by itself. |
+| sortNotPassive | 51-sort-not-passive.mp3 | Good try! This one is something you choose to do. |
+| sortDone | 52-sort-done.mp3 | All sorted! Active and passive footprints are both part of our digital footprint. |
+| trailIntro | 53-trail-intro.mp3 | Let's follow the trail! Answer each sign to light the path. |
+| trail1Yes | 54-trail-1-yes.mp3 | Yes! A picture online leaves a digital footprint. |
+| trail1No | 55-trail-1-no.mp3 | Good try! Pictures we post online can stay there. Try again. |
+| trail2Yes | 56-trail-2-yes.mp3 | Yes! Watching videos online leaves a footprint too. |
+| trail2No | 57-trail-2-no.mp3 | Good try! Even watching online leaves a footprint. Try again. |
+| trail3Yes | 58-trail-3-yes.mp3 | Right! Football outside is not online. No online footprint. |
+| trail3No | 59-trail-3-no.mp3 | Good try! Playing outside is not online. Try again. |
+| trail4Yes | 60-trail-4-yes.mp3 | Yes! You chose to write it, so it is active. |
+| trail4No | 61-trail-4-no.mp3 | Good try! You chose to write the comment. Try again. |
+| trailDone | 62-trail-done.mp3 | The whole path is glowing! Now let's go to the magic tree. |
+| treeIntro | 63-tree-intro.mp3 | This is the magic tree! Answer 3 questions to bring the forest back. |
+| tree1Yes | 64-tree-1-yes.mp3 | Yes! A digital footprint is a mark we leave online. |
+| tree1No | 65-tree-1-no.mp3 | Good try! Think about the internet. Try again. |
+| tree2Yes | 66-tree-2-yes.mp3 | Yes! You choose to post a comment. That is active. |
+| tree2No | 67-tree-2-no.mp3 | Good try! Which one do you choose to do? Try again. |
+| tree3Yes | 68-tree-3-yes.mp3 | Yes! The website records it by itself. That is passive. |
+| tree3No | 69-tree-3-no.mp3 | Good try! Which one happens by itself? Try again. |
+| forestRestored | 70-forest-restored.mp3 | You did it! The forest is shining again! |
+| forestStar | 71-forest-star.mp3 | Amazing Job, Cyber Explorer! You earned your first Cyber Star! |
+| forestAgain | 72-forest-again.mp3 | Amazing Job, Cyber Explorer! You brought the forest back again! |
+| castleOpen | 73-castle-open.mp3 | Privacy Castle is open! Where shall we go? |

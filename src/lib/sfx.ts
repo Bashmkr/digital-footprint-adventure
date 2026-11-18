@@ -4,7 +4,7 @@
  * played with the Web Audio API, so nothing needs to be downloaded.
  * All sounds are quiet and short (under half a second, except the reward).
  */
-export type SfxId = "press" | "back" | "key" | "nope" | "locked" | "digi" | "star" | "unlock" | "celebrate";
+export type SfxId = "press" | "back" | "key" | "nope" | "locked" | "digi" | "star" | "unlock" | "celebrate" | "correct" | "oops" | "pickup" | "drop" | "footprint" | "path";
 
 type Tone = {
   /** Notes in Hz, played one after another. */
@@ -30,6 +30,13 @@ export const SFX: Record<SfxId, Sfx> = {
   star: { tone: { notes: [784, 988, 1175, 1568], step: 0.08, wave: "sine", gain: 0.08 } },
   unlock: { tone: { notes: [392, 523, 659, 784], step: 0.09, wave: "triangle", gain: 0.07 } },
   celebrate: { tone: { notes: [523, 659, 784, 1047, 784, 1047], step: 0.11, wave: "triangle", gain: 0.07 } },
+  // Missions
+  correct: { tone: { notes: [659, 988], step: 0.09, wave: "sine", gain: 0.08 } },
+  oops: { tone: { notes: [392, 330], step: 0.12, wave: "sine", gain: 0.05, slide: 0.94 } },
+  pickup: { tone: { notes: [480], step: 0.06, wave: "sine", gain: 0.05, slide: 1.3 } },
+  drop: { tone: { notes: [560, 840], step: 0.06, wave: "sine", gain: 0.06 } },
+  footprint: { tone: { notes: [880, 1175, 1397], step: 0.07, wave: "sine", gain: 0.06 } },
+  path: { tone: { notes: [523, 659, 784, 1047], step: 0.08, wave: "sine", gain: 0.06 } },
 };
 
 let ctx: AudioContext | null = null;
