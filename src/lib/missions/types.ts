@@ -79,7 +79,12 @@ export type Mission = {
   activity: MissionActivity;
 };
 
+/** A background picture for a part of the world (falls back to the world's own art). */
+export type WorldScene = { src: string; srcSet: string; position: string };
+
 export type WorldMissions = {
+  /** Illustrated backgrounds: story + missions, the final challenge, and the restored world. */
+  scenes?: { play?: WorldScene; final?: WorldScene; restored?: WorldScene };
   story: { title: string; text: string; line: DigiLineId };
   missions: Mission[];
   /** Said when the last mission is finished (before the reward). */

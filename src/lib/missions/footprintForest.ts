@@ -1,3 +1,4 @@
+import { FOREST_ART } from "./forestArt";
 import type { WorldMissions } from "./types";
 
 /**
@@ -6,6 +7,7 @@ import type { WorldMissions } from "./types";
  * To use illustrations instead of the rounded icons, add `image` to an item.
  */
 export const FOOTPRINT_FOREST: WorldMissions = {
+  scenes: FOREST_ART.scenes,
   story: {
     title: "The footprints are gone!",
     text: "The magic footprints have disappeared from the forest. Help Digi find them and light up the magic trail again.",

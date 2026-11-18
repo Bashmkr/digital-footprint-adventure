@@ -79,10 +79,11 @@ export function WorldMissionScreen({ worldId, content }: { worldId: WorldId; con
     speak(step === 0 ? content.story.line : missions[step - 1].intro, true);
   }, [step, loaded, player, speak, content.story.line, missions]);
 
-  const scene = { src: world.large, srcSet: `${world.medium} 1366w, ${world.large} 1920w`, position: world.focus };
+  const worldScene = { src: world.large, srcSet: `${world.medium} 1366w, ${world.large} 1920w`, position: world.focus };
+  const playScene = content.scenes?.play ?? worldScene;
 
   if (!player || !avatar || !loaded || state === "locked" || step === null) {
-    return <AdventureFrame header={<GameHeader />} scene={scene} sceneVariant="clear">{null}</AdventureFrame>;
+    return <AdventureFrame header={<GameHeader />} scene={playScene} sceneVariant="clear">{null}</AdventureFrame>;
   }
 
   // How alive the world looks: faded at the start, full colour when restored.
@@ -136,6 +137,11 @@ export function WorldMissionScreen({ worldId, content }: { worldId: WorldId; con
     setPhase("choose");
     speak(earned && nextWorld ? content.reward.unlocked : content.reward.again, true);
   };
+
+  // Which background: the explored forest, the magic tree for the final challenge, the restored forest at the end.
+  const ended = phase === "reward" || phase === "flying" || phase === "choose";
+  const finalScene = content.scenes?.final ?? playScene;
+  const scene = ended ? (content.scenes?.restored ?? finalScene) : missionIndex === total - 1 ? finalScene : playScene;
 
   const say = (id: DigiLineId) => speak(id);
   const heading = mission ? (missionIndex === total - 1 ? `Final Challenge: ${mission.title}` : `Mission ${missionIndex + 1}: ${mission.title}`) : undefined;
