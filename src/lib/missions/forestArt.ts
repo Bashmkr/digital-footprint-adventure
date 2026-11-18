@@ -19,7 +19,7 @@ export const FOREST_ART = {
     /** Story and Missions 1–3 (ff-bg-exploration, 1672×941 as supplied). */
     play: scene("ff-bg-exploration", "42% 62%", 1672),
     /** Final Challenge (ff-bg-ancient-tree): not supplied yet. */
-    final: undefined as WorldScene | undefined,
+    final: scene("ff-bg-ancient-tree", "50% 55%", 1672) as WorldScene | undefined,
     /** Reward and next choice (ff-bg-restored): not supplied yet. */
     restored: undefined as WorldScene | undefined,
   },

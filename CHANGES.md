@@ -1,6 +1,6 @@
 # What changed: World 01 art, Batch 1 Environments (18 Nov 2026)
 
-The illustrated forest background you uploaded now sits behind the World 01 story and Missions 1 to 3, on Chromebook and iPad in both orientations. It starts faded and regains colour as missions are finished, as before. Gameplay, questions, scoring, saving and progression are unchanged. The Final Challenge and the reward still use the same background until the Ancient Tree and Restored Forest backgrounds arrive.
+The illustrated forest background you uploaded now sits behind the World 01 story and Missions 1 to 3, on Chromebook and iPad in both orientations. It starts faded and regains colour as missions are finished, as before. Gameplay, questions, scoring, saving and progression are unchanged. The Final Challenge now shows your Magical Ancient Tree background (`ff-bg-ancient-tree-*.webp`). The reward screen shows the Ancient Tree in full colour only until the Restored Forest background arrives.
 
 - New files: `public/assets/worlds/footprint-forest/environments/ff-bg-exploration-*.webp` (640, 1366, 1672 wide) and a `.jpg` fallback, `src/lib/missions/forestArt.ts`
 - Changed files: `src/lib/missions/types.ts`, `src/lib/missions/footprintForest.ts`, `src/components/screens/WorldMissionScreen.tsx`
