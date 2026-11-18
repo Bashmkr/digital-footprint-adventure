@@ -28,3 +28,29 @@
   margin: 0 auto;
   min-height: 0;
 }
+
+/* Immersive (island map): the content uses the whole screen and the header
+   floats over the sky at the top. Header items sit on solid plaques. */
+.immersive {
+  padding: 0;
+}
+
+.immersive .header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  max-width: none;
+  padding: clamp(8px, 1.4dvh, 16px) max(var(--edge-margin), env(safe-area-inset-right)) 0 max(var(--edge-margin), env(safe-area-inset-left));
+  pointer-events: none;
+}
+
+.immersive .header > * {
+  pointer-events: auto;
+}
+
+.immersive .main {
+  max-width: none;
+  height: 100dvh;
+}

@@ -28,3 +28,21 @@
     display: none;
   }
 }
+
+/* Over artwork (island map): the brand sits on the same dark plaque as the HUD */
+.overlay {
+  pointer-events: none;
+}
+
+.overlay > * {
+  pointer-events: auto;
+}
+
+.overlay .brand {
+  height: 64px;
+  padding: 0 var(--space-4) 0 var(--space-2);
+  border: var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--color-deep-teal-700);
+  box-shadow: 0 var(--edge-sm) 0 #031f27;
+}

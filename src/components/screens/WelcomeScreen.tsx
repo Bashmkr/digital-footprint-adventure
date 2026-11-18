@@ -19,7 +19,7 @@ const HINT_MS = 4000;
 
 /** Student welcome screen: immersive adventure landing. */
 export function WelcomeScreen() {
-  const { say } = useSound();
+  const { say, play } = useSound();
   const [line, setLine] = useState<DigiLineId>("welcome");
   const [hintKey, setHintKey] = useState(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -29,6 +29,7 @@ export function WelcomeScreen() {
   }, []);
 
   const showLockedHint = () => {
+    play("locked");
     if (timer.current) clearTimeout(timer.current);
     setLine("lockedWorld");
     setHintKey((k) => k + 1);

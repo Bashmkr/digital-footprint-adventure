@@ -57,3 +57,31 @@
 @media (max-width: 899px) {
   .text { display: none; }
 }
+
+/* A star just landed: one bounce, and the newest star pops */
+.bump {
+  animation: counterBump 600ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.bump .count {
+  animation: countPop 600ms ease-out;
+}
+
+@keyframes counterBump {
+  0% { transform: none; }
+  30% { transform: scale(1.12); }
+  100% { transform: none; }
+}
+
+@keyframes countPop {
+  0% { transform: none; }
+  35% { transform: scale(1.4); color: var(--color-white); }
+  100% { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bump,
+  .bump .count {
+    animation: none;
+  }
+}

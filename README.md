@@ -53,7 +53,8 @@ Add `?preview=1` to any link (for example `/lobby?preview=1`). It stays on for t
 - **The artwork** lives in `public/assets/map/`: web copies of the uploaded map, plus one island-shaped mask per island in `masks/`. The original upload is untouched in `World Map/digital-footprint-world-map.png` in the project files.
 - **`src/lib/mapArt.ts`** is the only file that knows the picture. It holds the image size and, for each island: its box, its tap outline, and where the name plaque, the lock or star, Digi and his dialogue go. It also holds the painted footprint trail and the sea glints. All positions are percentages of the picture.
 - **The map logic** (`src/components/map/IslandMap.tsx`, `src/lib/progress.tsx`) never mentions pixels. To use new map art, replace the image files and masks and update the numbers in `mapArt.ts`. Nothing else changes.
-- The map always keeps the picture's shape and fits the screen like "contain". All overlays sit in a layer exactly the size of the picture, so they stay on their island at every screen size. The tests check this to within 1px.
+- On landscape screens the map fills as much of the screen as it can without cropping ("contain"), with no frame, and the header floats over the sky. On portrait iPads it fills the height and the child swipes sideways; it opens on Digi's island and Digi's dialogue sits under the map.
+- The map always keeps the picture's shape. All overlays sit in a layer exactly the size of the picture, so they stay on their island at every screen size. The tests check this to within 1px.
 - **Progress rules** (`src/lib/progress.tsx`):
   - World 1 is open from the start.
   - Each world opens when the one before it is finished.
@@ -88,9 +89,30 @@ Add `?preview=1` to any link (for example `/lobby?preview=1`). It stays on for t
 - `src/lib/roomLink.ts` builds the student link for a QR code: `buildRoomLink("482913", origin)` → `https://<site>/join?room=482913`. A future teacher dashboard only needs to turn that string into a QR image.
 - `readRoomParam()` reads the `room` value and tolerates spaces and dashes (`482-913`, `482 913`).
 
-## Digi's voice (optional)
+## Sound
 
-All of Digi's lines are always shown as text. Recorded audio can be added later without code changes beyond one list: see `public/audio/digi/README.md`. Until a clip exists, no speaker button or sound toggle is shown. Browser text-to-speech is not used.
+- **One switch:** the speaker button in the header turns all sound on or off: button taps, rewards and Digi's voice. It shows on every screen, and the choice is remembered for the browser tab.
+- **UI and reward sounds** (`src/lib/sfx.ts`): press, back, keypad key, "not yet" (disabled tap), locked, Digi tap, star, unlock and celebrate. Each is a soft, short tone made in the browser, so no files are needed. To use a real sound instead, put the file in `public/audio/sfx/` and set `file` for that sound in `SFX`. If a file fails to load, the tone plays instead.
+- **Buttons** play "press" by default (or "back" for back buttons). Pass `sound={null}` to a `Button` to make it silent, or another sound id to change it.
+- **Digi's voice (optional):** all of Digi's lines are always shown as text. Recorded clips can be added later: see `public/audio/digi/README.md`. Browser text-to-speech is not used.
+
+## Digi's reactions
+
+`src/lib/digiReactions.ts` names one line and pose for each game moment, so every screen reacts the same way:
+
+| Moment | Pose | Line |
+|---|---|---|
+| A world opens | Happy | You did it! A new island is open! |
+| A Cyber Star is earned | Excited | Hooray! You found a Cyber Star! |
+| All 4 stars | Celebrating | You found all 4 Cyber Stars! You are a Cyber Hero! |
+| During a challenge (for missions) | Thinking | Hmm... let's think about this together. |
+| A wrong answer (for missions) | Encouraging | Good try! Let's look again. You can do it! |
+
+Each World Introduction also uses its own pose and its own tap line, so Digi does not look the same on every screen.
+
+## Reward sequence
+
+When a world is finished, the map plays: the "Cyber Star found!" celebration (rays, sparkles, Digi Excited, Continue), then the star flies into the Cyber Stars counter, which bounces up by one. Then the next island's lock pops off, the island fades from grey to colour, and Digi walks over and says the new island is open. With reduced motion turned on, the same steps happen without movement.
 
 ## What works now and what needs the backend
 
@@ -105,12 +127,13 @@ All of Digi's lines are always shown as text. Recorded audio can be added later 
 | World Introduction screens | Works | — |
 | Missions | "Coming soon" screen | Built in the next phase |
 | Progress: locked / open / finished, Cyber Stars | Works in the tab (preview finishes a world) | Saving progress per student, and the teacher moving the class on |
-| Digi recorded voice | System ready, no clips yet | Only the 26 audio files |
+| Digi recorded voice | System ready, no clips yet | Only the 33 audio files |
 
 ## Project structure
 
 ```
 public/audio/digi/        place for Digi's recorded clips (see README there)
+public/audio/sfx/         optional sound files to replace the built-in tones
 public/assets/            processed copies of the approved images (see MANIFEST.md)
   characters/             transparent WebP cut-outs (512 / 1024 wide)
   backgrounds/            world backgrounds (640 / 1366 / 1920 / 2752 WebP + 1920 JPEG)
@@ -123,15 +146,18 @@ src/
     player.tsx            join details (React context + sessionStorage)
     validation.ts         room code (6 digits) and nickname rules
     roomLink.ts           room link builder / reader (QR-ready)
-    digiLines.ts          Digi's 26 lines and their audio file names
-    sound.tsx             optional recorded-voice player (off until clips exist)
+    digiLines.ts          Digi's 33 lines and their audio file names
+    digiReactions.ts      which line and pose Digi uses for each game moment
+    sfx.ts                UI and reward sounds (soft built-in tones; real files can replace them)
+    sound.tsx             one sound switch for UI sounds and Digi's voice (mute remembered per tab)
     mapArt.ts             the island map artwork and every position on it (swap art here)
     progress.tsx          locked / open / finished worlds and Cyber Stars (sessionStorage)
     worldContent.ts       each world's learning goal, topics and Digi lines
     preview.ts            ?preview=1 test mode
   components/
     ui/                   Button, Icon, Dialog, SpeakerButton, SoundToggle, TextField
-    game/                 NumberKeypad, CodeSlots, PortalRing, CyberStar, LockBadge, StarCounter
+    game/                 NumberKeypad, CodeSlots, PortalRing, CyberStar, LockBadge, StarCounter,
+                          RewardOverlay, FlyingStar, WorldMarker
     characters/           Digi, TappableDigi, TappableExplorer, LobbyStage, SpeechBubble, headshots, PlayerBadge
     layout/               AdventureFrame, AdventureBackdrop, GameHeader, Wordmark, WorldStrip, StepDots
     map/                  IslandMap (islands, plaques, locks, stars, trail, Digi)

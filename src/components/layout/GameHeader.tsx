@@ -7,12 +7,14 @@ type GameHeaderProps = {
   start?: React.ReactNode;
   /** Right-hand HUD items (Cyber Stars, step dots, player badge, sound). */
   end?: React.ReactNode;
+  /** Header floats over artwork: the brand gets a solid plaque so it stays readable. */
+  overlay?: boolean;
 };
 
 /** Compact game HUD bar shared by the student screens. */
-export function GameHeader({ start, end }: GameHeaderProps) {
+export function GameHeader({ start, end, overlay = false }: GameHeaderProps) {
   return (
-    <div className={styles.bar}>
+    <div className={[styles.bar, overlay ? styles.overlay : ""].join(" ")}>
       <div className={styles.brand}>
         {start}
         <Emblem size={40} />

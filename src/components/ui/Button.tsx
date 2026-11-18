@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { ComponentPropsWithoutRef } from "react";
+import { useSound } from "@/lib/sound";
+import type { SfxId } from "@/lib/sfx";
 import { Icon } from "./Icon";
 import type { IconName } from "./iconPaths";
 import styles from "./Button.module.css";
@@ -16,6 +18,8 @@ type CommonProps = {
   icon?: IconName;
   iconPosition?: "start" | "end";
   fullWidth?: boolean;
+  /** UI sound on tap (default "press"; "back" for Back buttons; null for none). */
+  sound?: SfxId | null;
   children: React.ReactNode;
 };
 
@@ -42,10 +46,17 @@ function Content({ icon, iconPosition, children }: Pick<CommonProps, "icon" | "i
 export function Button(props: ButtonAsButton | ButtonAsLink) {
   const { variant = "primary", size = "md", icon, iconPosition = "start", fullWidth = false, children } = props;
   const [nudges, setNudges] = useState(0);
+  const { play } = useSound();
+  const tapSound = props.sound === undefined ? (icon === "back" ? "back" : "press") : props.sound;
 
   if (props.href !== undefined) {
     return (
-      <Link href={props.href} className={classes(variant, size, fullWidth, props.className)} aria-label={props["aria-label"]}>
+      <Link
+        href={props.href}
+        className={classes(variant, size, fullWidth, props.className)}
+        aria-label={props["aria-label"]}
+        onClick={() => tapSound && play(tapSound)}
+      >
         <Content icon={icon} iconPosition={iconPosition}>
           {children}
         </Content>
@@ -54,7 +65,7 @@ export function Button(props: ButtonAsButton | ButtonAsLink) {
   }
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { variant: _v, size: _s, icon: _i, iconPosition: _p, fullWidth: _f, className, type, disabled, onClick, ...rest } = props;
+  const { variant: _v, size: _s, icon: _i, iconPosition: _p, fullWidth: _f, sound: _snd, className, type, disabled, onClick, ...rest } = props;
   // A disabled button stays tappable so a child gets feedback ("not yet")
   // instead of nothing happening; it never runs its action.
   const nudge = nudges === 0 ? "" : nudges % 2 ? styles.nudgeA : styles.nudgeB;
@@ -67,8 +78,10 @@ export function Button(props: ButtonAsButton | ButtonAsLink) {
         if (disabled) {
           e.preventDefault();
           setNudges((n) => n + 1);
+          play("nope");
           return;
         }
+        if (tapSound) play(tapSound);
         onClick?.(e);
       }}
       {...rest}

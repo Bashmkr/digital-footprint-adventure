@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
+import { useSound } from "@/lib/sound";
 import styles from "./NumberKeypad.module.css";
 
 type NumberKeypadProps = {
@@ -59,8 +60,10 @@ export function NumberKeypad({ value, length, onChange, onSubmit }: NumberKeypad
     };
   }, [value, length, complete, onChange, onSubmit]);
 
+  const { play } = useSound();
   const press = (digit: string) => {
     if (value.length < length) {
+      play("key");
       onChange(value + digit);
       flashKey(digit);
     }
@@ -80,6 +83,7 @@ export function NumberKeypad({ value, length, onChange, onSubmit }: NumberKeypad
         type="button"
         className={keyClass("del", styles.delete)}
         onClick={() => {
+          play("back");
           onChange(value.slice(0, -1));
           flashKey("del");
         }}
@@ -99,7 +103,11 @@ export function NumberKeypad({ value, length, onChange, onSubmit }: NumberKeypad
           complete ? styles.ready : styles.off,
           nudges === 0 ? "" : nudges % 2 ? styles.nudgeA : styles.nudgeB,
         ].join(" ")}
-        onClick={() => (complete ? onSubmit() : setNudges((n) => n + 1))}
+        onClick={() => {
+          play(complete ? "press" : "nope");
+          if (complete) onSubmit();
+          else setNudges((n) => n + 1);
+        }}
         aria-disabled={!complete || undefined}
         aria-label="Room code done"
       >

@@ -2,10 +2,12 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { clipFor, type DigiLineId } from "./digiLines";
+import { playSfx, type SfxId } from "./sfx";
 
 /**
- * Optional sound (decisions Q7 and 6): plays recorded clips only, never
- * browser text-to-speech. Off-switch remembered for the browser tab.
+ * Sound for the whole game: Digi's recorded lines (decisions Q7 and 6: recorded
+ * clips only, never browser text-to-speech) and short UI sounds (lib/sfx.ts).
+ * One on/off switch covers both and is remembered for the browser tab.
  * Browsers only allow audio after the first tap, so nothing plays by itself
  * before the child has interacted with the page.
  */
@@ -15,6 +17,8 @@ type SoundContextValue = {
   setEnabled: (on: boolean) => void;
   /** Play Digi's recorded line if it exists and sound is on. Returns true if it started. */
   say: (id: DigiLineId) => boolean;
+  /** Play a short UI sound (taps, locks, stars) if sound is on. */
+  play: (id: SfxId) => void;
   stop: () => void;
 };
 
@@ -67,9 +71,16 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
     [enabled, stop],
   );
 
+  const play = useCallback(
+    (id: SfxId) => {
+      if (enabled) playSfx(id);
+    },
+    [enabled],
+  );
+
   useEffect(() => stop, [stop]);
 
-  const value = useMemo(() => ({ enabled, setEnabled, say, stop }), [enabled, setEnabled, say, stop]);
+  const value = useMemo(() => ({ enabled, setEnabled, say, play, stop }), [enabled, setEnabled, say, play, stop]);
   return <SoundContext.Provider value={value}>{children}</SoundContext.Provider>;
 }
 

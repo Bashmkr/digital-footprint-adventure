@@ -1,12 +1,24 @@
-import type { DigiLineId } from "./digiLines";
+import type { DigiLineId, DigiMood } from "./digiLines";
 import type { WorldId } from "./assets";
 
 /**
  * What each world teaches, in simple Grade 1–3 English. Shown on the World
  * Introduction screens. Missions themselves are built in the next phase.
  */
+export type WorldMarkerKind = "footprint" | "shield" | "lock" | "star";
+
 export type WorldContent = {
   number: number;
+  /** Short theme line under the world number. */
+  theme: string;
+  /** Digi's expression on this world's intro (each world uses a different one). */
+  mood: DigiMood;
+  /** What Digi says when tapped on this world's intro. */
+  tapLine: DigiLineId;
+  /** Small themed marker used for the topics. */
+  marker: WorldMarkerKind;
+  /** Which side the card sits on, so it leaves the world's focal point visible. */
+  cardSide: "left" | "right";
   /** Digi's short welcome on the intro screen. */
   introLine: DigiLineId;
   /** Digi's hint when this world is still locked on the map. */
@@ -19,6 +31,11 @@ export type WorldContent = {
 
 export const WORLD_CONTENT: Record<WorldId, WorldContent> = {
   "footprint-forest": {
+    theme: "A magical digital forest",
+    mood: "excited",
+    tapLine: "tapForest",
+    marker: "footprint",
+    cardSide: "right",
     number: 1,
     introLine: "introForest",
     lockedLine: "mapStart",
@@ -26,6 +43,11 @@ export const WORLD_CONTENT: Record<WorldId, WorldContent> = {
     topics: ["What is a digital footprint?", "Footprints we make and footprints we leave", "Online traces"],
   },
   "privacy-castle": {
+    theme: "A castle with magic shields",
+    mood: "happy",
+    tapLine: "tapCastle",
+    marker: "shield",
+    cardSide: "left",
     number: 2,
     introLine: "introCastle",
     lockedLine: "lockedCastle",
@@ -33,6 +55,11 @@ export const WORLD_CONTENT: Record<WorldId, WorldContent> = {
     topics: ["Private or public?", "Sharing too much", "Keeping my information safe"],
   },
   "password-mountain": {
+    theme: "A snowy mountain fortress",
+    mood: "thinking",
+    tapLine: "tapMountain",
+    marker: "lock",
+    cardSide: "right",
     number: 3,
     introLine: "introMountain",
     lockedLine: "lockedMountain",
@@ -40,6 +67,11 @@ export const WORLD_CONTENT: Record<WorldId, WorldContent> = {
     topics: ["Strong or weak?", "Keeping passwords safe", "A different password for each place"],
   },
   "cyber-hero-island": {
+    theme: "A bright island of the future",
+    mood: "celebrating",
+    tapLine: "tapIsland",
+    marker: "star",
+    cardSide: "left",
     number: 4,
     introLine: "introIsland",
     lockedLine: "lockedIsland",

@@ -7,6 +7,7 @@ import { PlayerBadge } from "@/components/characters/PlayerBadge";
 import { SpeechBubble } from "@/components/characters/SpeechBubble";
 import { CyberStar } from "@/components/game/CyberStar";
 import { StarCounter } from "@/components/game/StarCounter";
+import { WorldMarker } from "@/components/game/WorldMarker";
 import { AdventureFrame } from "@/components/layout/AdventureFrame";
 import { GameHeader } from "@/components/layout/GameHeader";
 import { Button } from "@/components/ui/Button";
@@ -73,7 +74,10 @@ export function WorldIntroScreen({ worldId }: { worldId: WorldId }) {
     moodTimer.current = setTimeout(() => setReacting(false), MOOD_MS);
   };
 
-  const tapLines: DigiLineId[] = [content.introLine, ...DIGI_TAP_LINES];
+  // Each world has its own tap line first, then Digi's usual friendly lines.
+  const tapLines: DigiLineId[] = [content.introLine, content.tapLine, ...DIGI_TAP_LINES];
+  // The intro uses this world's own expression; later lines use their own.
+  const mood = !reacting ? "waiting" : line === content.introLine ? content.mood : DIGI_LINES[line].mood;
   const done = state === "completed";
 
   return (
@@ -97,13 +101,18 @@ export function WorldIntroScreen({ worldId }: { worldId: WorldId }) {
         />
       }
     >
-      <div className={styles.layout} style={{ ["--accent" as string]: world.accent }}>
+      <div
+        className={styles.layout}
+        data-side={content.cardSide}
+        data-world={worldId}
+        style={{ ["--accent" as string]: world.accent, ["--ink" as string]: worldId === "privacy-castle" ? "#ffffff" : "#073d4b" }}
+      >
         <section className={styles.guide} aria-label="Digi">
           <SpeechBubble line={line} tail="bottom" speaker="Digi" className={styles.bubble} />
           <div className={styles.stand}>
             <TappableDigi
               enter
-              mood={reacting ? DIGI_LINES[line].mood : "waiting"}
+              mood={mood}
               onReact={(n) => speak(tapLines[n % tapLines.length])}
               className={styles.digi}
               sizes="(orientation: portrait) 30vw, 20vw"
@@ -114,9 +123,11 @@ export function WorldIntroScreen({ worldId }: { worldId: WorldId }) {
         <section className={styles.card} aria-labelledby="world-title">
           <p className={styles.kicker}>
             <span className={styles.worldNo}>World {worldNumber(worldId)}</span>
+            <span className={styles.theme}>{content.theme}</span>
             {done && (
               <span className={styles.found}>
-                <CyberStar size={28} state="found" /> Star found
+                <CyberStar size={32} state="found" />
+                <span className="visually-hidden">Star found</span>
               </span>
             )}
           </p>
@@ -128,7 +139,7 @@ export function WorldIntroScreen({ worldId }: { worldId: WorldId }) {
           <ul className={styles.topics}>
             {content.topics.map((t) => (
               <li key={t}>
-                <CyberStar size={26} state="found" />
+                <WorldMarker kind={content.marker} size={30} />
                 <span>{t}</span>
               </li>
             ))}

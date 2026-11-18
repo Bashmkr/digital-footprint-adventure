@@ -1,82 +1,68 @@
-# What changed: island map and world screens (17 Nov 2026)
+# What changed: polish pass (18 Nov 2026)
 
-The main Adventure World Map is built on your uploaded map artwork, plus a World Introduction screen for each island. Missions are not built yet. Start Mission opens a "coming soon" screen. The landing, join, Lobby and room codes work exactly as before. Nothing changed in the backend, the database or Supabase.
+A focused polish of the map, Digi's reactions, the World Introduction screens, the reward moment and sound. No missions were built. No screens were rebuilt and the visual identity is the same. The landing, join, Lobby, room codes and progress rules work exactly as before. Nothing changed in the backend, the database or Supabase.
 
 ## How to update your website
 
 1. Unzip `digital-footprint-adventure.zip`. Replace your old project folder with it, or copy the new and changed files listed below over your copy.
-2. In the project folder, run `npm install` and then `npm run build`. No new packages were added this time.
+2. In the project folder, run `npm install` and then `npm run build`. No new packages were added.
 3. Deploy the same way you did before.
 
 No new settings or environment variables are needed.
 
 ## How to try it
 
-- Join as usual, then open **`/lobby?preview=1`**. Tap **Teacher started (preview)** in the corner to open the map. For now this button stands in for the teacher's Start, which needs the backend.
-- On a mission screen, **Finish mission (preview)** marks that world finished, so you can watch the next island unlock and the stars fill up.
-- Preview stays on for that browser tab. `?preview=0` turns it off. Students never see these buttons.
+- Join, open **`/lobby?preview=1`** and tap **Teacher started (preview)** to reach the map.
+- Open Footprint Forest, tap **Start Mission**, then **Finish mission (preview)**. The map plays the full reward: celebration, Continue, the star flying to the counter, and Privacy Castle unlocking.
+- Visit each world's introduction after unlocking it to see its own look.
 
 ## Summary
 
-- **Map (`/map`):** your artwork is untouched and never cropped. It keeps its shape and fits every iPad and Chromebook screen.
-  - Each island has its own tap area that follows its outline. Taps on the sea do nothing.
-  - **Open island:** a yellow ring light, a green play marker, and Digi standing next to it.
-  - **Locked islands:** grey with a padlock. Tapping one makes Digi say which world to finish first.
-  - **Finished islands:** a gold star appears, and the painted footprints to the next island light up step by step. Digi walks to the next island.
-  - Name plaques show the number, the name, and a star or lock. Small sea sparkles twinkle.
-  - When all 4 are finished, Digi says "You found all 4 Cyber Stars! You are a Cyber Hero!"
-- **World Introduction (`/world/footprint-forest` and the other three):**
-  - The world's own background in full colour.
-  - "World 01" and the title.
-  - Digi's welcome, one learning goal, and three topics from your plan.
-  - **Start Mission** and **Back to Map**.
-- **Progress:** World 1 is open from the start. Each world opens when the one before it is finished, and each finished world gives one Cyber Star. Progress is kept in the browser tab with the student's name. Saving it per student comes with the backend.
-- **Artwork and logic are separate.** All positions on the map live in one file, `src/lib/mapArt.ts`, as percentages of the picture. To use new map art, replace the picture and update those numbers. See the README section "Island map: artwork and logic are separate".
-- **Digi:** 12 new lines (26 in total), all ready for recorded audio later.
-- **Tested** on the same 12 iPad and Chromebook sizes: 1,248 of 1,248 checks pass. The tests also check that every island layer lines up with the artwork to within 1px.
+### 1. Map
+- No frame and no side margins. The header (logo, player, Cyber Stars, sound) floats over the sky, so the artwork gets the whole screen.
+- Landscape iPads and Chromebooks: the map is as big as it can be without cropping.
+- Portrait iPads: the map fills the height and the child swipes sideways. It opens on Digi's island and glides to the next island after an unlock. Digi's dialogue sits under the map.
+- The artwork is still untouched. Every island tap area, plaque, lock and star still lines up (checked to within 1px at all 12 sizes).
 
-## New files (23)
+### 2. Digi's reactions
+- One reaction table for the whole game: **Happy** when a world opens, **Excited** when a Cyber Star is earned, **Thinking** for challenges and locked islands, **Encouraging** after a wrong answer ("Good try! Let's look again. You can do it!"), **Celebrating** for all 4 stars. The challenge and wrong-answer reactions are ready for the missions.
+- Each World Introduction greets with a different pose, so Digi isn't the same on every screen.
+- 7 new Digi lines (33 in total).
 
-- `public/assets/map/masks/cyber-hero-island.png`
-- `public/assets/map/masks/footprint-forest.png`
-- `public/assets/map/masks/password-mountain.png`
-- `public/assets/map/masks/privacy-castle.png`
-- `public/assets/map/world-map-1280.webp`
-- `public/assets/map/world-map-1672.jpg`
-- `public/assets/map/world-map-1672.webp`
-- `public/assets/map/world-map-640.webp`
-- `src/app/map/page.tsx`
-- `src/app/world/[worldId]/mission/page.tsx`
-- `src/app/world/[worldId]/page.tsx`
-- `src/components/map/IslandMap.module.css`
-- `src/components/map/IslandMap.tsx`
-- `src/components/screens/MapScreen.module.css`
-- `src/components/screens/MapScreen.tsx`
-- `src/components/screens/MissionSoonScreen.module.css`
-- `src/components/screens/MissionSoonScreen.tsx`
-- `src/components/screens/WorldIntroScreen.module.css`
-- `src/components/screens/WorldIntroScreen.tsx`
-- `src/lib/mapArt.ts`
-- `src/lib/preview.ts`
-- `src/lib/progress.tsx`
-- `src/lib/worldContent.ts`
+### 3. World Introductions
+Each world uses its own environment art plus:
+- **World 01 Footprint Forest:** "A magical digital forest", green footprint markers, Digi Excited.
+- **World 02 Privacy Castle:** "A castle with magic shields", purple shield markers, card on the left so the castle shows, Digi Happy.
+- **World 03 Password Mountain:** "A snowy mountain fortress", padlock markers, Digi Thinking.
+- **World 04 Cyber Hero Island:** "A bright island of the future", star markers, card on the left, Digi Celebrating.
+- The "World 0X" tag is filled with the world colour, and tapping Digi gives a line about that world first.
 
-## Changed files (11)
+### 4. Reward
+1. "Cyber Star found!" celebration: a big star with turning rays and sparkles, Digi Excited, and one **Continue** button.
+2. The star flies into the Cyber Stars counter, which bounces up by one.
+3. The next island's lock pops off, the island fades from grey to colour, and Digi walks over and says "You did it! A new island is open!".
+4. The map is ready to play again. After the last world, Digi celebrates all 4 stars.
 
-- `README.md`
-- `public/assets/MANIFEST.md`
-- `public/audio/digi/README.md`
-- `src/app/layout.tsx`
-- `src/components/characters/SpeechBubble.tsx`
-- `src/components/layout/AdventureBackdrop.module.css`
-- `src/components/layout/AdventureBackdrop.tsx`
-- `src/components/layout/AdventureFrame.tsx`
-- `src/components/screens/LobbyScreen.module.css`
-- `src/components/screens/LobbyScreen.tsx`
-- `src/lib/digiLines.ts`
+With reduced motion turned on, the same steps happen without movement.
 
-## Docs
+### 5. Sound
+- One sound system for button taps, back, keypad keys, "not yet" taps, locked islands, Digi taps, the star, the unlock and the celebration.
+- Sounds are soft, short tones made in the browser, so no files are needed. Real sound files can replace any of them later (see `public/audio/sfx/README.md`).
+- The speaker button now shows on every screen. It mutes everything, including Digi's voice, and is remembered for the browser tab.
 
-- Design system v2.3 (new Appendix B: island map and world screens).
-- Screenshots and overview images: `island-map-screenshots/`.
-- Your original map is kept untouched in `World Map/digital-footprint-world-map.png`.
+## New files
+- `src/lib/sfx.ts`: the sounds
+- `src/lib/digiReactions.ts`: Digi's reaction table
+- `src/components/game/RewardOverlay.tsx` and `.module.css`: the celebration
+- `src/components/game/FlyingStar.tsx`: the star flight
+- `src/components/game/WorldMarker.tsx`: footprint, shield, lock and star markers
+- `public/audio/sfx/README.md`
+
+## Changed files
+- Map: `IslandMap.tsx` and `.module.css`, `MapScreen.tsx`, `mapArt.ts` (plaque and dialogue positions), `AdventureFrame`, `GameHeader`, `StarCounter`
+- World intros: `WorldIntroScreen.tsx` and `.module.css`, `worldContent.ts`
+- Sound and reactions: `sound.tsx`, `SoundToggle.tsx`, `Button.tsx`, `NumberKeypad.tsx`, `DigiReactions.tsx`, `TappableExplorer.tsx`, `WelcomeScreen.tsx`, `digiLines.ts`
+- Docs: `README.md`, `public/audio/digi/README.md`
+
+## Tests
+1,572 of 1,572 checks passed at 12 iPad and Chromebook sizes. Screenshots, before-and-after sheets and the full results are in `polish-pass-screenshots/` in the project files. The design system is now v2.4 (Appendix C).

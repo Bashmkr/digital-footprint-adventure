@@ -38,3 +38,10 @@ Speaker buttons and the sound on/off toggle appear by themselves once at least o
 | introMountain | 24-intro-mountain.mp3 | A strong password is like a strong door. Let's make one! |
 | introIsland | 25-intro-island.mp3 | Cyber Heroes leave kind footprints. Let's be heroes! |
 | missionSoon | 26-mission-soon.mp3 | This mission is coming soon. Let's go back to the map! |
+| starEarned | 27-star-earned.mp3 | Hooray! You found a Cyber Star! |
+| thinkTogether | 28-think-together.mp3 | Hmm... let's think about this together. |
+| tryAgain | 29-try-again.mp3 | Good try! Let's look again. You can do it! |
+| tapForest | 30-tap-forest.mp3 | Look! Every step we take leaves a mark. |
+| tapCastle | 31-tap-castle.mp3 | Some things are just for me and my family. |
+| tapMountain | 32-tap-mountain.mp3 | Shh! Passwords are secrets. |
+| tapIsland | 33-tap-island.mp3 | Kind words make bright footprints! |

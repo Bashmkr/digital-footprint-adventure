@@ -1,19 +1,20 @@
 "use client";
 
-import { hasRecordedVoice } from "@/lib/digiLines";
 import { useSound } from "@/lib/sound";
 import { Icon } from "./Icon";
 import styles from "./SoundToggle.module.css";
 
-/** Sound on/off for the header. Shown only once recorded clips exist. */
+/** Sound on/off for the header (UI sounds and Digi's voice). Remembered for the tab. */
 export function SoundToggle() {
-  const { enabled, setEnabled } = useSound();
-  if (!hasRecordedVoice()) return null;
+  const { enabled, setEnabled, play } = useSound();
   return (
     <button
       type="button"
       className={styles.toggle}
-      onClick={() => setEnabled(!enabled)}
+      onClick={() => {
+        if (!enabled) play("press");
+        setEnabled(!enabled);
+      }}
       aria-pressed={enabled}
       aria-label={enabled ? "Turn sound off" : "Turn sound on"}
     >

@@ -32,7 +32,14 @@ export type DigiLineId =
   | "introCastle"
   | "introMountain"
   | "introIsland"
-  | "missionSoon";
+  | "missionSoon"
+  | "starEarned"
+  | "thinkTogether"
+  | "tryAgain"
+  | "tapForest"
+  | "tapCastle"
+  | "tapMountain"
+  | "tapIsland";
 
 /**
  * Digi's expression states. Each one shows an approved squirrel pose plus a
@@ -58,7 +65,7 @@ export const DIGI_LINES: Record<DigiLineId, DigiLine> = {
   tapWonder: { text: "Hmm... where could the stars be?", file: "13-tap-wonder.mp3", mood: "thinking" },
   explorerTap: { text: "What a great explorer!", file: "14-explorer-tap.mp3", mood: "happy" },
   mapStart: { text: "Tap Footprint Forest to start our adventure!", file: "15-map-start.mp3", mood: "excited" },
-  mapNext: { text: "You did it! A new island is open!", file: "16-map-next.mp3", mood: "celebrating" },
+  mapNext: { text: "You did it! A new island is open!", file: "16-map-next.mp3", mood: "happy" },
   mapAllDone: { text: "You found all 4 Cyber Stars! You are a Cyber Hero!", file: "17-map-all-done.mp3", mood: "celebrating" },
   mapTap: { text: "Which island shall we visit?", file: "18-map-tap.mp3", mood: "happy" },
   lockedCastle: { text: "Finish Footprint Forest first. Then the castle opens!", file: "19-locked-castle.mp3", mood: "thinking" },
@@ -66,9 +73,16 @@ export const DIGI_LINES: Record<DigiLineId, DigiLine> = {
   lockedIsland: { text: "Finish Password Mountain first. Then we can sail to the island!", file: "21-locked-island.mp3", mood: "thinking" },
   introForest: { text: "Everything we do online leaves footprints. Let's find them!", file: "22-intro-forest.mp3", mood: "excited" },
   introCastle: { text: "This castle keeps secrets safe. Let's learn what to share!", file: "23-intro-castle.mp3", mood: "happy" },
-  introMountain: { text: "A strong password is like a strong door. Let's make one!", file: "24-intro-mountain.mp3", mood: "encouraging" },
-  introIsland: { text: "Cyber Heroes leave kind footprints. Let's be heroes!", file: "25-intro-island.mp3", mood: "excited" },
+  introMountain: { text: "A strong password is like a strong door. Let's make one!", file: "24-intro-mountain.mp3", mood: "thinking" },
+  introIsland: { text: "Cyber Heroes leave kind footprints. Let's be heroes!", file: "25-intro-island.mp3", mood: "celebrating" },
   missionSoon: { text: "This mission is coming soon. Let's go back to the map!", file: "26-mission-soon.mp3", mood: "thinking" },
+  starEarned: { text: "Hooray! You found a Cyber Star!", file: "27-star-earned.mp3", mood: "excited" },
+  thinkTogether: { text: "Hmm... let's think about this together.", file: "28-think-together.mp3", mood: "thinking" },
+  tryAgain: { text: "Good try! Let's look again. You can do it!", file: "29-try-again.mp3", mood: "encouraging" },
+  tapForest: { text: "Look! Every step we take leaves a mark.", file: "30-tap-forest.mp3", mood: "happy" },
+  tapCastle: { text: "Some things are just for me and my family.", file: "31-tap-castle.mp3", mood: "happy" },
+  tapMountain: { text: "Shh! Passwords are secrets.", file: "32-tap-mountain.mp3", mood: "thinking" },
+  tapIsland: { text: "Kind words make bright footprints!", file: "33-tap-island.mp3", mood: "excited" },
 };
 
 /** Lines whose MP3 file has been added. Empty until Digi's voice is recorded. */

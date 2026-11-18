@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DIGI } from "@/lib/assets";
+import { useSound } from "@/lib/sound";
 import type { DigiMood } from "@/lib/digiLines";
 import { digiPoseFor, preloadDigiPoses } from "@/lib/digiMood";
 import moodStyles from "./DigiMood.module.css";
@@ -37,6 +38,7 @@ export function TappableDigi({ onReact, cooldownMs = 1500, enter = false, mood =
   const [reaction, setReaction] = useState<Reaction | null>(enter ? "enter" : null);
   const [count, setCount] = useState(0);
   const lastTap = useRef(-Infinity);
+  const { play } = useSound();
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const scheduleIdle = useCallback(() => {
@@ -60,6 +62,7 @@ export function TappableDigi({ onReact, cooldownMs = 1500, enter = false, mood =
     const now = performance.now();
     if (now - lastTap.current < cooldownMs) return;
     lastTap.current = now;
+    play("digi");
     const next = count + 1;
     setCount(next);
     setReaction(REACTIONS[(next - 1) % REACTIONS.length]);

@@ -62,8 +62,8 @@
   padding: 6px 14px;
   border: 2px solid var(--color-dark-teal);
   border-radius: var(--radius-pill);
-  background: var(--color-dark-teal);
-  color: var(--color-white);
+  background: var(--accent);
+  color: var(--ink);
   font-family: var(--font-body);
   font-size: 20px;
   font-weight: var(--weight-heavy);
@@ -71,7 +71,14 @@
   text-transform: uppercase;
 }
 
+.theme {
+  font-size: 20px;
+  font-weight: var(--weight-bold);
+  color: var(--color-deep-teal);
+}
+
 .found {
+  margin-left: auto;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -131,6 +138,29 @@
   align-self: stretch;
 }
 
+/* Card on the left for worlds whose focal point is on the right (castle, island) */
+.layout[data-side="left"] {
+  grid-template-columns: minmax(400px, 560px) minmax(0, 1fr);
+}
+
+.layout[data-side="left"] .card {
+  order: -1;
+}
+
+.layout[data-side="left"] .guide {
+  align-items: flex-end;
+}
+
+.layout[data-side="left"] .stand {
+  padding-left: 0;
+  padding-right: clamp(16px, 4vw, 72px);
+}
+
+/* Each world's card edge and accents use its own colour; the topics get its marker */
+.topics li {
+  padding: 2px 0;
+}
+
 /* Short laptop screens: a tighter card */
 @media (max-height: 760px) and (orientation: landscape) {
   .card {
@@ -150,10 +180,20 @@
 
 /* Portrait iPads: Digi and his line on top, the card below */
 @media (orientation: portrait), (max-width: 899px) {
-  .layout {
+  .layout,
+  .layout[data-side="left"] {
     grid-template-columns: 1fr;
     grid-template-rows: minmax(0, 1fr) auto;
     align-items: stretch;
+  }
+  .layout[data-side="left"] .card {
+    order: 0;
+  }
+  .layout[data-side="left"] .guide {
+    flex-direction: row;
+  }
+  .layout[data-side="left"] .stand {
+    padding-right: 0;
   }
   .guide {
     flex-direction: row-reverse;
@@ -173,5 +213,13 @@
   }
   .card {
     align-self: end;
+  }
+}
+
+/* Card on the left: Digi stands on the right, so the tail moves too */
+@media (orientation: landscape) and (min-width: 900px) {
+  .layout[data-side="left"] .bubble::after {
+    left: auto;
+    right: 64px;
   }
 }

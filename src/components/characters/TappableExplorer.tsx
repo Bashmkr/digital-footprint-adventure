@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useSound } from "@/lib/sound";
 import { Sparkle } from "@/components/game/Sparkle";
 import type { Avatar } from "@/lib/assets";
 import { CharacterImage } from "./CharacterImage";
@@ -27,11 +28,13 @@ const SPARKS = [
 /** The child's chosen explorer: taps make it hop with a small sparkle burst. */
 export function TappableExplorer({ avatar, enter = false, onTap, className, sizes }: TappableExplorerProps) {
   const [taps, setTaps] = useState(0);
+  const { play } = useSound();
   return (
     <button
       type="button"
       className={[styles.explorer, className ?? ""].join(" ")}
       onClick={() => {
+        play("digi");
         setTaps((n) => n + 1);
         onTap?.();
       }}

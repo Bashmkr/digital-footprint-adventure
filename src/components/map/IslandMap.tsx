@@ -9,6 +9,7 @@ import { WORLDS, type WorldId } from "@/lib/assets";
 import type { DigiLineId, DigiMood } from "@/lib/digiLines";
 import { MAP_ART, type IslandArt } from "@/lib/mapArt";
 import type { WorldState } from "@/lib/progress";
+import { useSound } from "@/lib/sound";
 import { WORLD_CONTENT } from "@/lib/worldContent";
 import styles from "./IslandMap.module.css";
 
@@ -18,8 +19,10 @@ type IslandMapProps = {
   digiAt: WorldId;
   /** Island that should be highlighted as "play next" (none when all are done). */
   current: WorldId | null;
-  /** Island that was just finished (its star pops in once). */
+  /** Island whose star pops in (just finished). */
   celebrate?: WorldId | null;
+  /** Island that is opening right now (its lock pops off, colour fades in). */
+  unlocking?: WorldId | null;
   line: DigiLineId;
   mood: DigiMood;
   onIsland: (id: WorldId, state: WorldState) => void;
@@ -31,48 +34,49 @@ const pct = (n: number) => `${n}%`;
 /** Places a full-map overlay (Digi, badges, labels) at a point on the artwork. */
 const at = (p: { x: number; y: number }) => ({ left: pct(p.x), top: pct(p.y) });
 
+/** Portrait iPads: the map fills the height and the child swipes sideways. */
+const PORTRAIT = "(orientation: portrait), (max-width: 899px)";
+/** Room kept for Digi's dialogue under the map on portrait screens (px). */
+const DIALOGUE = 170;
+
+type Fit = { width: number; top: number; pan: boolean };
+
 /**
  * The interactive island map. The picture (MAP_ART) is shown as-is; everything
  * the child interacts with is a separate layer placed in percentages of the
  * picture, inside a box with the picture's exact aspect ratio, so it stays on
  * the right island at every screen size.
+ *
+ * Landscape: the whole picture fits the screen ("contain") and the header floats
+ * over the sky. Portrait: the picture fills the height and pans sideways,
+ * starting on Digi's island.
  */
-export function IslandMap({
-  stateOf,
-  digiAt,
-  current,
-  celebrate,
-  line,
-  mood,
-  onIsland,
-  onDigiTap,
-}: IslandMapProps) {
+export function IslandMap({ stateOf, digiAt, current, celebrate, unlocking, line, mood, onIsland, onDigiTap }: IslandMapProps) {
   const art = MAP_ART;
-  const digiIsland =
-    art.islands.find((i) => i.world === digiAt) ?? art.islands[0];
-  const finishedCrossings = art.islands
-    .slice(0, -1)
-    .map((i) => stateOf(i.world) === "completed");
+  const digiIsland = art.islands.find((i) => i.world === digiAt) ?? art.islands[0];
+  const finishedCrossings = art.islands.slice(0, -1).map((i) => stateOf(i.world) === "completed");
   const viewport = useRef<HTMLDivElement>(null);
-  const [fit, setFit] = useState({ width: 0, top: 0 });
+  const scroller = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState<Fit>({ width: 0, top: 0, pan: false });
 
-  // Fit the picture inside the free space ("contain"), keeping its aspect ratio.
-  // On portrait screens the map sits near the top with Digi's dialogue under it.
   useEffect(() => {
     const el = viewport.current;
     if (!el) return;
     const ratio = art.width / art.height;
-    const portrait = window.matchMedia("(orientation: portrait), (max-width: 899px)");
-    const FRAME = 6; // 3px outline on each side
-    const EDGE = 6; // solid edge under the board
-    const DIALOGUE = 210; // room for the dialogue under the map (portrait)
+    const portrait = window.matchMedia(PORTRAIT);
     const measure = () => {
       const { width, height } = el.getBoundingClientRect();
-      const reserve = portrait.matches ? DIALOGUE : 0;
-      const w = Math.floor(Math.min(width - FRAME, (height - FRAME - EDGE - reserve) * ratio));
-      const h = w / ratio + FRAME;
-      const top = portrait.matches ? Math.max(0, (height - h - reserve) / 2) : (height - h - EDGE) / 2;
-      setFit({ width: Math.max(0, w), top: Math.max(0, Math.round(top)) });
+      if (portrait.matches) {
+        // Below the floating header, above the dialogue
+        const header = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+        const top = Math.round(header + 12);
+        const h = Math.max(0, height - top - DIALOGUE);
+        const w = Math.floor(Math.max(width, Math.min(h * ratio, width * 2)));
+        setFit({ width: w, top: Math.max(top, Math.round(top + (h - w / ratio) / 2)), pan: w > width + 1 });
+      } else {
+        const w = Math.floor(Math.min(width, height * ratio));
+        setFit({ width: w, top: Math.round((height - w / ratio) / 2), pan: false });
+      }
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -84,99 +88,95 @@ export function IslandMap({
     };
   }, [art.width, art.height]);
 
+  // When the map pans, keep Digi's island in view (smoothly after an unlock).
+  const firstScroll = useRef(true);
+  useEffect(() => {
+    const sc = scroller.current;
+    if (!sc || !fit.pan) return;
+    const cx = (digiIsland.box.x + digiIsland.box.w / 2) / 100;
+    const left = Math.max(0, Math.min(fit.width * cx - sc.clientWidth / 2, fit.width - sc.clientWidth));
+    sc.scrollTo({ left, behavior: firstScroll.current ? "auto" : "smooth" });
+    firstScroll.current = false;
+  }, [fit.pan, fit.width, digiIsland]);
+
+  const bubble = (inside: boolean) => (
+    <SpeechBubble
+      line={line}
+      tail={inside ? digiIsland.bubble.tail : "none"}
+      speaker="Digi"
+      className={inside ? styles.bubble : styles.dock}
+      style={inside ? bubbleStyle(digiIsland) : undefined}
+    />
+  );
+
   return (
     <div className={styles.viewport} ref={viewport}>
-      <div
-        className={styles.stage}
-        style={{
-          aspectRatio: `${art.width} / ${art.height}`,
-          width: fit.width,
-          top: fit.top,
-          visibility: fit.width ? "visible" : "hidden",
-        }}
-      >
-        <img
-          className={styles.art}
-          src={art.src}
-          srcSet={art.srcSet}
-          sizes="(orientation: portrait) 100vw, 90vw"
-          alt={art.alt}
-          draggable={false}
-        />
+      <div className={[styles.scroller, fit.pan ? styles.pan : ""].join(" ")} ref={scroller}>
+        <div
+          className={styles.stage}
+          style={{
+            aspectRatio: `${art.width} / ${art.height}`,
+            width: fit.width,
+            top: fit.top,
+            visibility: fit.width ? "visible" : "hidden",
+          }}
+        >
+          <img className={styles.art} src={art.src} srcSet={art.srcSet} sizes={fit.pan ? "200vw" : "100vw"} alt={art.alt} draggable={false} />
 
-        {/* Everything interactive lives in this layer, the exact size of the picture */}
-        <div className={styles.layer}>
-          {/* Ocean glints: tiny twinkles on open water */}
-          <div className={styles.fx} aria-hidden="true">
-            {art.glints.map((g, i) => (
-              <span
-                key={i}
-                className={styles.glint}
-                style={{ ...at(g), animationDelay: `${(i * 1.3) % 6}s` }}
+          {/* Everything interactive lives in this layer, the exact size of the picture */}
+          <div className={styles.layer}>
+            {/* Ocean glints: tiny twinkles on open water */}
+            <div className={styles.fx} aria-hidden="true">
+              {art.glints.map((g, i) => (
+                <span key={i} className={styles.glint} style={{ ...at(g), animationDelay: `${(i * 1.3) % 6}s` }} />
+              ))}
+              {/* Finished crossings: the painted footprints light up, one step after another */}
+              {art.trail.map((steps, seg) =>
+                finishedCrossings[seg]
+                  ? steps.map((s, i) => (
+                      <span
+                        key={`${seg}-${i}`}
+                        className={[styles.step, celebrate === art.islands[seg].world ? styles.stepNew : ""].join(" ")}
+                        style={{ ...at(s), animationDelay: `${i * 0.25}s` }}
+                      />
+                    ))
+                  : null,
+              )}
+            </div>
+
+            {art.islands.map((island) => (
+              <Island
+                key={island.world}
+                island={island}
+                state={stateOf(island.world)}
+                isCurrent={current === island.world}
+                isUnlocking={unlocking === island.world}
+                onTap={onIsland}
               />
             ))}
-            {/* Finished crossings: the painted footprints light up, one step after another */}
-            {art.trail.map((steps, seg) =>
-              finishedCrossings[seg]
-                ? steps.map((s, i) => (
-                    <span
-                      key={`${seg}-${i}`}
-                      className={[
-                        styles.step,
-                        celebrate === art.islands[seg].world
-                          ? styles.stepNew
-                          : "",
-                      ].join(" ")}
-                      style={{ ...at(s), animationDelay: `${i * 0.25}s` }}
-                    />
-                  ))
-                : null,
-            )}
+
+            {/* Labels, locks and stars: separate UI on top of the art */}
+            {art.islands.map((island) => (
+              <IslandLabels
+                key={island.world}
+                island={island}
+                state={stateOf(island.world)}
+                isCurrent={current === island.world}
+                isUnlocking={unlocking === island.world}
+                isNew={celebrate === island.world}
+                onTap={onIsland}
+              />
+            ))}
+
+            <div className={styles.digi} style={at(digiIsland.digi)}>
+              <TappableDigi mood={mood} onReact={onDigiTap} enter className={styles.digiButton} sizes="15vw" />
+            </div>
+
+            {!fit.pan && bubble(true)}
           </div>
-
-          {art.islands.map((island) => (
-            <Island
-              key={island.world}
-              island={island}
-              state={stateOf(island.world)}
-              isCurrent={current === island.world}
-              onTap={onIsland}
-            />
-          ))}
-
-          {/* Labels, locks and stars: separate UI on top of the art */}
-          {art.islands.map((island) => (
-            <IslandLabels
-              key={island.world}
-              island={island}
-              state={stateOf(island.world)}
-              isCurrent={current === island.world}
-              isNew={celebrate === island.world}
-              onTap={onIsland}
-            />
-          ))}
-
-          <div className={styles.digi} style={at(digiIsland.digi)}>
-            <TappableDigi
-              mood={mood}
-              onReact={onDigiTap}
-              enter
-              className={styles.digiButton}
-              sizes="15vw"
-            />
-          </div>
-
-          <SpeechBubble
-            line={line}
-            tail={digiIsland.bubble.tail}
-            speaker="Digi"
-            className={[styles.bubble, styles[digiIsland.bubble.anchor]].join(
-              " ",
-            )}
-            style={bubbleStyle(digiIsland)}
-          />
         </div>
       </div>
+      {fit.pan && bubble(false)}
     </div>
   );
 }
@@ -192,6 +192,7 @@ type IslandProps = {
   island: IslandArt;
   state: WorldState;
   isCurrent: boolean;
+  isUnlocking: boolean;
   onTap: (id: WorldId, state: WorldState) => void;
 };
 
@@ -199,11 +200,12 @@ type IslandProps = {
  * One island: an island-shaped copy of the artwork (for the lift, the ring
  * light and the locked look) plus a tap area with the island's outline.
  */
-function Island({ island, state, isCurrent, onTap }: IslandProps) {
+function Island({ island, state, isCurrent, isUnlocking, onTap }: IslandProps) {
   const { box } = island;
   const world = WORLDS.find((w) => w.id === island.world)!;
   const n = WORLD_CONTENT[island.world].number;
   const [nudge, setNudge] = useState(0);
+  const { play } = useSound();
   const label = `World ${n}: ${world.name}, ${state === "locked" ? "locked" : state === "completed" ? "finished" : "ready to play"}`;
 
   // The copy uses the same picture, sized and offset so it lines up exactly.
@@ -221,28 +223,17 @@ function Island({ island, state, isCurrent, onTap }: IslandProps) {
         styles.island,
         styles[state],
         isCurrent ? styles.current : "",
+        isUnlocking ? styles.unlocking : "",
         nudge ? (nudge % 2 ? styles.nudgeA : styles.nudgeB) : "",
       ].join(" ")}
-      style={{
-        left: pct(box.x),
-        top: pct(box.y),
-        width: pct(box.w),
-        height: pct(box.h),
-        ["--accent" as string]: world.accent,
-      }}
+      style={{ left: pct(box.x), top: pct(box.y), width: pct(box.w), height: pct(box.h), ["--accent" as string]: world.accent }}
       data-world={island.world}
       data-state={state}
     >
       <div className={styles.lift} aria-hidden="true">
         {isCurrent && (
           <div className={styles.ring}>
-            <div
-              className={styles.silhouette}
-              style={{
-                maskImage: copy.maskImage,
-                WebkitMaskImage: copy.WebkitMaskImage,
-              }}
-            />
+            <div className={styles.silhouette} style={{ maskImage: copy.maskImage, WebkitMaskImage: copy.WebkitMaskImage }} />
           </div>
         )}
         <div className={styles.copy} style={copy} />
@@ -253,7 +244,12 @@ function Island({ island, state, isCurrent, onTap }: IslandProps) {
         style={{ clipPath: `polygon(${island.hit})` }}
         aria-label={label}
         onClick={() => {
-          if (state === "locked") setNudge((v) => v + 1);
+          if (state === "locked") {
+            setNudge((v) => v + 1);
+            play("locked");
+          } else {
+            play("press");
+          }
           onTap(island.world, state);
         }}
       />
@@ -263,26 +259,22 @@ function Island({ island, state, isCurrent, onTap }: IslandProps) {
 
 type IslandLabelsProps = IslandProps & { isNew: boolean };
 
-function IslandLabels({
-  island,
-  state,
-  isCurrent,
-  isNew,
-  onTap,
-}: IslandLabelsProps) {
+function IslandLabels({ island, state, isCurrent, isUnlocking, isNew, onTap }: IslandLabelsProps) {
   const world = WORLDS.find((w) => w.id === island.world)!;
   const n = WORLD_CONTENT[island.world].number;
+  const { play } = useSound();
   return (
     <>
       {/* Lock, "play here" marker or finished star over the island (not a separate control) */}
-      <div
-        className={[styles.badge, isNew ? styles.badgeNew : ""].join(" ")}
-        style={at(island.badge)}
-        aria-hidden="true"
-      >
+      <div className={[styles.badge, isNew ? styles.badgeNew : ""].join(" ")} style={at(island.badge)} aria-hidden="true">
         {state === "locked" && <LockBadge size={64} />}
+        {isUnlocking && (
+          <span className={styles.unlockLock}>
+            <LockBadge size={64} />
+          </span>
+        )}
         {state === "ready" && isCurrent && (
-          <span className={styles.pin}>
+          <span className={[styles.pin, isUnlocking ? styles.pinIn : ""].join(" ")}>
             <span className={styles.play} />
           </span>
         )}
@@ -304,26 +296,19 @@ function IslandLabels({
         style={{
           ...at(island.label),
           ["--accent" as string]: world.accent,
-          ["--ink" as string]:
-            island.world === "privacy-castle" ? "#ffffff" : "#073d4b",
+          ["--ink" as string]: island.world === "privacy-castle" ? "#ffffff" : "#073d4b",
         }}
-        onClick={() => onTap(island.world, state)}
+        onClick={() => {
+          play(state === "locked" ? "locked" : "press");
+          onTap(island.world, state);
+        }}
         aria-hidden="true"
       >
         <span className={styles.number}>{n}</span>
         <span className={styles.name}>{world.name}</span>
-        {state === "locked" ? (
-          <span className={styles.plaqueIcon}>
-            <LockBadge size={30} />
-          </span>
-        ) : (
-          <span className={styles.plaqueIcon}>
-            <CyberStar
-              size={30}
-              state={state === "completed" ? "found" : "empty"}
-            />
-          </span>
-        )}
+        <span className={styles.plaqueIcon}>
+          {state === "locked" ? <LockBadge size={30} /> : <CyberStar size={30} state={state === "completed" ? "found" : "empty"} />}
+        </span>
       </div>
     </>
   );
