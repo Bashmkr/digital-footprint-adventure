@@ -201,6 +201,7 @@ Setup, once:
 3. From Supabase → Project Settings → API copy the **Project URL** and the **anon public** key.
 4. Locally: copy `.env.example` to `.env.local` and fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 5. On Vercel: Project → Settings → Environment Variables, add the same two, then redeploy.
+6. Optional: set `NEXT_PUBLIC_SITE_URL` to the public address (for example `https://digital-footprint-adventure.vercel.app`) so the QR code always points there. Students must be able to open that address without signing in: in Vercel → Settings → Deployment Protection, turn off Vercel Authentication, or use the Production domain.
 
 Security: students have no accounts and only their nickname and game progress are stored. Tables can be read but never written directly; every change goes through database functions that check the teacher's secret room key or the student's own player key. Rooms older than 2 days are deleted automatically.
 

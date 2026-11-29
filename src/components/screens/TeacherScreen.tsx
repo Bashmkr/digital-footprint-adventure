@@ -68,7 +68,10 @@ export function TeacherScreen() {
   // Join link and QR code for the room.
   useEffect(() => {
     if (!host) return;
-    const url = `${window.location.origin}/join?room=${host.code}`;
+    // NEXT_PUBLIC_SITE_URL (e.g. https://my-game.vercel.app) makes the QR use the public address
+    // even when the teacher opened a private deployment link.
+    const site = (process.env.NEXT_PUBLIC_SITE_URL || window.location.origin).replace(/\/+$/, "");
+    const url = `${site}/join?room=${host.code}`;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setLink(url);
     QRCode.toString(url, { type: "svg", margin: 1, color: { dark: "#073D4B", light: "#FFFFFF" } })
