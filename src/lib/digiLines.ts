@@ -6,7 +6,10 @@
  * Speaker buttons and the sound toggle appear automatically once clips exist.
  */
 
+import { CASTLE_LINES, type CastleLineId } from "./missions/castleLines";
 import { FOREST_LINES, type ForestLineId } from "./missions/forestLines";
+import { ISLAND_LINES, type IslandLineId } from "./missions/islandLines";
+import { MOUNTAIN_LINES, type MountainLineId } from "./missions/mountainLines";
 
 export type DigiLineId =
   | "welcome"
@@ -42,7 +45,10 @@ export type DigiLineId =
   | "tapCastle"
   | "tapMountain"
   | "tapIsland"
-  | ForestLineId;
+  | ForestLineId
+  | CastleLineId
+  | MountainLineId
+  | IslandLineId;
 
 /**
  * Digi's expression states. Each one shows an approved squirrel pose plus a
@@ -60,7 +66,7 @@ export const DIGI_LINES: Record<DigiLineId, DigiLine> = {
   name: { text: "What is your name?", file: "05-name.mp3", mood: "happy" },
   explorer: { text: "Pick your explorer!", file: "06-explorer.mp3", mood: "excited" },
   wrongLink: { text: "Let's type the room code together.", file: "07-wrong-link.mp3", mood: "encouraging" },
-  lobbyIn: { text: "Yay! You're in! Your teacher will start soon.", file: "08-lobby-in.mp3", mood: "excited" },
+  lobbyIn: { text: "Yay! You're in! Tap Start Adventure when you're ready.", file: "08-lobby-in.mp3", mood: "excited" },
   tapHello: { text: "Hi there, explorer!", file: "09-tap-hello.mp3", mood: "happy" },
   tapHappy: { text: "I'm so happy you're here!", file: "10-tap-happy.mp3", mood: "happy" },
   tapReady: { text: "Ready for an adventure?", file: "11-tap-ready.mp3", mood: "excited" },
@@ -87,6 +93,9 @@ export const DIGI_LINES: Record<DigiLineId, DigiLine> = {
   tapMountain: { text: "Shh! Passwords are secrets.", file: "32-tap-mountain.mp3", mood: "thinking" },
   tapIsland: { text: "Kind words make bright footprints!", file: "33-tap-island.mp3", mood: "excited" },
   ...FOREST_LINES,
+  ...CASTLE_LINES,
+  ...MOUNTAIN_LINES,
+  ...ISLAND_LINES,
 };
 
 /** Lines whose MP3 file has been added. Empty until Digi's voice is recorded. */

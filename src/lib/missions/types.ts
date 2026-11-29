@@ -19,11 +19,19 @@ export type DiscoverItem = {
   line: DigiLineId;
 };
 
+/** What a right answer collects: footprints, shield pieces, keys or city lights. */
+export type TokenKind = "footprint" | "shield" | "key" | "bolt";
+
 export type DiscoverMission = {
   kind: "discover";
   items: DiscoverItem[];
   /** Label on a wrong tile after it is tapped, e.g. "Not online". */
   wrongTag: string;
+  /** Label on a right tile, e.g. "Online" (default "Yes!"). */
+  foundTag?: string;
+  /** What the counter collects (default footprints) and its words, e.g. "Footprints found". */
+  token?: TokenKind;
+  countLabel?: string;
 };
 
 /** Drag and drop: sort cards into labelled baskets. */
@@ -60,10 +68,24 @@ export type ChoiceQuestion = {
 };
 
 /** Scenario choices along a path: each right answer lights the next stretch. */
-export type TrailMission = { kind: "trail"; checkpoints: ChoiceQuestion[] };
+export type TrailMission = {
+  kind: "trail";
+  checkpoints: ChoiceQuestion[];
+  /** "Checkpoint 1 of 4" (default "Checkpoint"). */
+  stepLabel?: string;
+  /** Shown when every checkpoint is lit (default "The trail is glowing!"). */
+  doneText?: string;
+};
 
 /** Final challenge: a few harder questions; each right answer restores the world a little more. */
-export type ChallengeMission = { kind: "challenge"; questions: ChoiceQuestion[] };
+export type ChallengeMission = {
+  kind: "challenge";
+  questions: ChoiceQuestion[];
+  /** Shown when all questions are right, e.g. "The forest is back!". */
+  doneText: string;
+  /** Name of the lights that fill up, e.g. "Magic lights". */
+  lightsLabel?: string;
+};
 
 export type MissionActivity = DiscoverMission | SortMission | TrailMission | ChallengeMission;
 
@@ -82,7 +104,13 @@ export type Mission = {
 /** A background picture for a part of the world (falls back to the world's own art). */
 export type WorldScene = { src: string; srcSet: string; position: string };
 
+/** The world's own "restored" celebration drawn over the artwork at the end. */
+export type RestoreKind = "forest" | "castle" | "mountain" | "island";
+
 export type WorldMissions = {
+  restoreEffect: RestoreKind;
+  /** What the world collects on the story and "Mission complete" cards (default footprints). */
+  token?: TokenKind;
   /** Illustrated backgrounds: story + missions, the final challenge, and the restored world. */
   scenes?: { play?: WorldScene; final?: WorldScene; restored?: WorldScene };
   story: { title: string; text: string; line: DigiLineId };

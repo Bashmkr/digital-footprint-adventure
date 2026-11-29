@@ -1,0 +1,236 @@
+.layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.2fr);
+  align-items: end;
+  gap: clamp(16px, 3vw, 48px);
+  width: min(1180px, 100%);
+  margin: 0 auto;
+}
+
+.guide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  align-self: end;
+}
+
+.bubble {
+  align-self: stretch;
+}
+
+.digi {
+  width: min(100%, 300px, 36dvh);
+}
+
+/* The award card */
+.award {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 1.4dvh, 14px);
+  align-self: center;
+  padding: clamp(16px, 2.6dvh, 30px) clamp(18px, 2.4vw, 36px);
+  border: var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-paper);
+  color: var(--text-primary);
+  text-align: center;
+  box-shadow: 0 var(--edge-lg) 0 var(--surface-paper-edge), 0 var(--edge-lg) 0 3px var(--color-dark-teal), var(--shadow-drop);
+  animation: rise 600ms 150ms both;
+}
+
+.kicker {
+  margin: 0;
+  color: var(--color-deep-teal);
+  font-size: var(--font-size-caption);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-level-title);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-purple);
+}
+
+.to {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  font-size: var(--font-size-body);
+}
+
+.stars {
+  display: flex;
+  gap: clamp(6px, 1.4vw, 16px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.starOn {
+  animation: pop 500ms ease-out both;
+}
+
+.left {
+  margin: 0;
+  font-size: var(--font-size-body);
+  font-weight: 700;
+}
+
+.replayTitle {
+  margin: var(--space-1) 0 0;
+  font-family: var(--font-heading);
+  font-size: clamp(22px, 1vw + 12px, 26px);
+  font-weight: 600;
+}
+
+.worlds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.world {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 60px;
+  padding: 8px 14px;
+  border: var(--line);
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+  color: var(--text-primary);
+  font-size: var(--font-size-caption);
+  font-weight: 800;
+  text-align: left;
+  text-decoration: none;
+  box-shadow: 0 var(--edge-sm) 0 var(--color-dark-teal);
+  transition: transform 120ms ease;
+}
+
+.world svg {
+  flex: none;
+  color: var(--accent, var(--color-deep-teal));
+}
+
+.world span:first-of-type {
+  flex: 1;
+  line-height: 1.15;
+}
+
+.world:not(.locked):active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--color-dark-teal);
+}
+
+.world:focus-visible {
+  outline: var(--outline-width) solid var(--color-purple);
+  outline-offset: 3px;
+}
+
+.go {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-bright-green);
+  color: var(--color-dark-teal);
+  font-size: 18px;
+}
+
+.locked {
+  opacity: 0.6;
+  box-shadow: none;
+}
+
+/* Confetti behind the cards */
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti span {
+  position: absolute;
+  top: -5%;
+  width: 14px;
+  height: 20px;
+  border: 2px solid var(--color-dark-teal);
+  border-radius: 4px;
+  animation: fall 6s linear infinite;
+}
+
+@keyframes fall {
+  from { transform: translateY(0) rotate(0deg); }
+  to { transform: translateY(112dvh) rotate(540deg); }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(24px); }
+}
+
+@keyframes pop {
+  from { transform: scale(0); }
+  70% { transform: scale(1.2); }
+}
+
+/* Portrait: award on top, Digi below it */
+@media (orientation: portrait), (max-width: 899px) {
+  .layout {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+  .award {
+    order: -1;
+  }
+  .guide {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+  .bubble {
+    flex: 1;
+    align-self: center;
+  }
+  .digi {
+    width: min(34vw, 240px, 24dvh);
+  }
+}
+
+@media (max-height: 760px) and (orientation: landscape) {
+  .award {
+    gap: 6px;
+    padding: 12px 24px 16px;
+  }
+  .kicker {
+    display: none;
+  }
+  .title {
+    font-size: 36px;
+  }
+  .world {
+    min-height: 50px;
+    padding: 6px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .award, .starOn, .confetti span {
+    animation: none;
+  }
+  .confetti {
+    display: none;
+  }
+}

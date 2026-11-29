@@ -9,6 +9,7 @@ import { StarCounter } from "@/components/game/StarCounter";
 import { IslandMap } from "@/components/map/IslandMap";
 import { AdventureFrame } from "@/components/layout/AdventureFrame";
 import { GameHeader } from "@/components/layout/GameHeader";
+import { Button } from "@/components/ui/Button";
 import { SoundToggle } from "@/components/ui/SoundToggle";
 import { WORLDS, getAvatar, type WorldId } from "@/lib/assets";
 import { DIGI_LINES, DIGI_TAP_LINES, type DigiLineId } from "@/lib/digiLines";
@@ -238,6 +239,13 @@ export function MapScreen() {
         />
       )}
       {flyFrom && <FlyingStar from={flyFrom} onLand={onLand} />}
+      {!current && phase === "idle" && (
+        <div className={styles.heroButton}>
+          <Button size="lg" icon="star" href="/hero">
+            My Cyber Hero Award
+          </Button>
+        </div>
+      )}
     </AdventureFrame>
   );
 }

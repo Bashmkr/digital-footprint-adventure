@@ -58,8 +58,8 @@ export function ChallengeQuiz({ activity, onSay, onProgress, onDone }: Challenge
     <div className={styles.wrap}>
       <section className={styles.card} aria-live="polite">
         <div className={styles.top}>
-          <p className={styles.kicker}>{finished ? "The forest is back!" : `Question ${at + 1} of ${total}`}</p>
-          <ol className={styles.lights} aria-label={`Magic lights: ${lights} of ${total}`}>
+          <p className={styles.kicker}>{finished ? activity.doneText : `Question ${at + 1} of ${total}`}</p>
+          <ol className={styles.lights} aria-label={`${activity.lightsLabel ?? "Magic lights"}: ${lights} of ${total}`}>
             {Array.from({ length: total }, (_, i) => (
               <li key={i} className={[styles.light, i < lights ? styles.lightOn : ""].join(" ")}>
                 {i < lights && <Sparkle size={26} color="#FFFFFF" />}

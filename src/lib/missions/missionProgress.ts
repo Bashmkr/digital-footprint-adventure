@@ -3,25 +3,23 @@
 import { useCallback, useEffect, useState } from "react";
 import type { WorldId } from "../assets";
 import { usePlayer } from "../player";
+import { readJson, store } from "../storage";
 
 /**
- * Where a student is inside a world, saved with their other progress in this
- * browser tab (sessionStorage), so leaving for the map and coming back resumes
- * at the start of the mission they were on.
+ * Where a student is inside a world, saved on this device with their other
+ * progress, so leaving for the map (or refreshing) resumes at the start of the
+ * mission they were on.
  *   0 = story, 1..n = mission n, cleared when the world is finished.
  */
 const KEY = "dfa.missions";
 
 type Stored = { owner: string; steps: Partial<Record<WorldId, number>> };
 
+const keyFor = (owner: string) => `${KEY}:${owner}`;
+
 function read(owner: string): Stored {
-  try {
-    const raw = window.sessionStorage.getItem(KEY);
-    const s = raw ? (JSON.parse(raw) as Stored) : null;
-    if (s && s.owner === owner && s.steps && typeof s.steps === "object") return s;
-  } catch {
-    // Storage blocked: progress lives in memory only.
-  }
+  const s = readJson<Stored>(keyFor(owner)) ?? readJson<Stored>(KEY);
+  if (s && s.owner === owner && s.steps && typeof s.steps === "object") return s;
   return { owner, steps: {} };
 }
 
@@ -39,14 +37,10 @@ export function useMissionStep(worldId: WorldId) {
   const setStep = useCallback(
     (n: number | null) => {
       setStepState(n ?? 0);
-      try {
-        const s = read(owner);
-        if (n === null) delete s.steps[worldId];
-        else s.steps[worldId] = n;
-        if (owner) window.sessionStorage.setItem(KEY, JSON.stringify(s));
-      } catch {
-        // Ignore.
-      }
+      const s = read(owner);
+      if (n === null) delete s.steps[worldId];
+      else s.steps[worldId] = n;
+      if (owner) store.set(keyFor(owner), JSON.stringify(s));
     },
     [owner, worldId],
   );

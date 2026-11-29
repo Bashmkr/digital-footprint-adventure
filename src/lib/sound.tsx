@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { clipFor, type DigiLineId } from "./digiLines";
 import { playSfx, type SfxId } from "./sfx";
+import { store } from "./storage";
 
 /**
  * Sound for the whole game: Digi's recorded lines (decisions Q7 and 6: recorded
@@ -32,7 +33,7 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     try {
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (window.sessionStorage.getItem(STORAGE_KEY) === "off") setEnabledState(false);
+      if (store.get(STORAGE_KEY) === "off") setEnabledState(false);
     } catch {
       // Storage blocked: keep the default.
     }
@@ -48,7 +49,7 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
       setEnabledState(on);
       if (!on) stop();
       try {
-        window.sessionStorage.setItem(STORAGE_KEY, on ? "on" : "off");
+        store.set(STORAGE_KEY, on ? "on" : "off");
       } catch {
         // Ignore.
       }

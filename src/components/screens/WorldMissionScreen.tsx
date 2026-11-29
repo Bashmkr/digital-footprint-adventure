@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { FlyingStar } from "@/components/game/FlyingStar";
+import { RestoreEffect } from "@/components/game/RestoreEffect";
 import { RewardOverlay } from "@/components/game/RewardOverlay";
 import { AdventureFrame } from "@/components/layout/AdventureFrame";
 import { GameHeader } from "@/components/layout/GameHeader";
@@ -13,6 +14,7 @@ import { MissionShell } from "@/components/missions/MissionShell";
 import { SortDeck } from "@/components/missions/SortDeck";
 import { TrailQuiz } from "@/components/missions/TrailQuiz";
 import { WORLDS, getAvatar, type WorldId } from "@/lib/assets";
+import type { IconName } from "@/components/ui/iconPaths";
 import type { DigiLineId } from "@/lib/digiLines";
 import { useMissionStep } from "@/lib/missions/missionProgress";
 import type { Mission, WorldMissions } from "@/lib/missions/types";
@@ -30,6 +32,14 @@ import { worldNumber } from "@/lib/worldContent";
  * The student's place is saved, so Back to Map and returning resumes the same mission.
  */
 type Phase = "play" | "complete" | "reward" | "flying" | "choose";
+
+/** Picture for the next world on the "is open!" card. */
+const WORLD_ICON: Record<WorldId, IconName> = {
+  "footprint-forest": "map",
+  "privacy-castle": "castle",
+  "password-mountain": "key",
+  "cyber-hero-island": "star",
+};
 
 export function WorldMissionScreen({ worldId, content }: { worldId: WorldId; content: WorldMissions }) {
   const router = useRouter();
@@ -135,7 +145,7 @@ export function WorldMissionScreen({ worldId, content }: { worldId: WorldId; con
     }
     setStep(null);
     setPhase("choose");
-    speak(earned && nextWorld ? content.reward.unlocked : content.reward.again, true);
+    speak(earned ? content.reward.unlocked : content.reward.again, true);
   };
 
   // Which background: the explored forest, the magic tree for the final challenge, the restored forest at the end.
@@ -144,6 +154,10 @@ export function WorldMissionScreen({ worldId, content }: { worldId: WorldId; con
   const scene = ended ? (content.scenes?.restored ?? finalScene) : missionIndex === total - 1 ? finalScene : playScene;
 
   const say = (id: DigiLineId) => speak(id);
+  // The restore celebration: sparkles build up during the final challenge, then the full effect.
+  const onFinal = missionIndex === total - 1;
+  const restoredNow = ended || (phase === "complete" && onFinal);
+  const finalLevel = onFinal && phase === "play" ? partial / finalQuestions : 0;
   const heading = mission ? (missionIndex === total - 1 ? `Final Challenge: ${mission.title}` : `Mission ${missionIndex + 1}: ${mission.title}`) : undefined;
   const trailAt = phase === "choose" || phase === "reward" || phase === "flying" ? total : phase === "complete" ? missionIndex + 1 : Math.max(0, missionIndex);
   const showReward = phase === "reward" || phase === "flying";
@@ -156,15 +170,16 @@ export function WorldMissionScreen({ worldId, content }: { worldId: WorldId; con
         nextName={nextWorld?.name ?? null}
         nextHref={nextWorld ? `/world/${nextWorld.id}` : null}
         nextColor={nextWorld?.accent}
+        nextIcon={nextWorld ? WORLD_ICON[nextWorld.id] : undefined}
         justOpened={opened}
       />
     );
   } else if (step === 0) {
-    body = <StoryCard title={content.story.title} text={content.story.text} onStart={() => startMission(1)} />;
+    body = <StoryCard title={content.story.title} text={content.story.text} token={content.token} onStart={() => startMission(1)} />;
   } else if (phase === "complete" || showReward) {
     body =
       missionIndex < total - 1 ? (
-        <MissionComplete number={missionIndex + 1} total={total} next={missions[missionIndex + 1].title} onNext={() => startMission(missionIndex + 2)} />
+        <MissionComplete number={missionIndex + 1} total={total} next={missions[missionIndex + 1].title} token={content.token} onNext={() => startMission(missionIndex + 2)} />
       ) : null;
   } else if (mission) {
     const a = mission.activity;
@@ -197,6 +212,7 @@ export function WorldMissionScreen({ worldId, content }: { worldId: WorldId; con
       mood={mood}
       onDigiTap={() => speak(mission && phase === "play" ? mission.intro : line)}
       onPreviewSkip={preview && phase === "play" && mission ? missionDone : undefined}
+      overlay={<RestoreEffect kind={content.restoreEffect} level={finalLevel} restored={restoredNow} />}
     >
       {body}
       <RewardOverlay

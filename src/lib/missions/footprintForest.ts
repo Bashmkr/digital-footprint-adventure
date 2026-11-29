@@ -8,6 +8,7 @@ import type { WorldMissions } from "./types";
  */
 export const FOOTPRINT_FOREST: WorldMissions = {
   scenes: FOREST_ART.scenes,
+  restoreEffect: "forest",
   story: {
     title: "The footprints are gone!",
     text: "The magic footprints have disappeared from the forest. Help Digi find them and light up the magic trail again.",
@@ -24,6 +25,7 @@ export const FOOTPRINT_FOREST: WorldMissions = {
       activity: {
         kind: "discover",
         wrongTag: "Not online",
+        foundTag: "Online",
         items: [
           { id: "video", label: "Watching a video online", icon: "video", correct: true, line: "detectVideo" },
           { id: "football", label: "Playing football", icon: "soccer", correct: false, line: "detectFootball" },
@@ -68,9 +70,9 @@ export const FOOTPRINT_FOREST: WorldMissions = {
         kind: "trail",
         checkpoints: [
           { id: "t1", icon: "photo", question: "You posted a picture online. What happens?", options: [{ label: "It leaves a digital footprint.", correct: true }, { label: "It disappears forever." }], rightLine: "trail1Yes", wrongLine: "trail1No" },
-          { id: "t2", icon: "video", question: "You watch a video online. Can this leave a digital footprint?", options: [{ label: "Yes", correct: true }, { label: "No" }], rightLine: "trail2Yes", wrongLine: "trail2No" },
-          { id: "t3", icon: "soccer", question: "You play football outside. Does this create an online footprint?", options: [{ label: "Yes" }, { label: "No", correct: true }], rightLine: "trail3Yes", wrongLine: "trail3No" },
-          { id: "t4", icon: "comment", question: "You write a comment on a video. Is this an active digital footprint?", options: [{ label: "Yes", correct: true }, { label: "No" }], rightLine: "trail4Yes", wrongLine: "trail4No" },
+          { id: "t2", icon: "video", question: "You watch a video online. Can this leave a footprint?", options: [{ label: "Yes, your online activity may be recorded.", correct: true }, { label: "No, videos never leave a footprint." }], rightLine: "trail2Yes", wrongLine: "trail2No" },
+          { id: "t3", icon: "soccer", question: "You play football outside. Does this automatically leave a digital footprint?", options: [{ label: "Yes, always." }, { label: "No, not by itself.", correct: true }], rightLine: "trail3Yes", wrongLine: "trail3No" },
+          { id: "t4", icon: "comment", question: "You write a comment on a video. Does this leave a footprint?", options: [{ label: "Yes.", correct: true }, { label: "No." }], rightLine: "trail4Yes", wrongLine: "trail4No" },
         ],
       },
     },
@@ -83,10 +85,11 @@ export const FOOTPRINT_FOREST: WorldMissions = {
       done: "forestRestored",
       activity: {
         kind: "challenge",
+        doneText: "The forest is back!",
         questions: [
-          { id: "f1", question: "What is a Digital Footprint?", options: [{ label: "A mark we leave when we use the internet.", correct: true }, { label: "A footprint in the sand." }, { label: "A type of computer." }], rightLine: "tree1Yes", wrongLine: "tree1No" },
-          { id: "f2", question: "Which one is an Active Digital Footprint?", options: [{ label: "A website recording your visit." }, { label: "Posting a comment online.", correct: true }, { label: "A website collecting your activity automatically." }], rightLine: "tree2Yes", wrongLine: "tree2No" },
-          { id: "f3", question: "Which one is a Passive Digital Footprint?", options: [{ label: "Sharing a photo." }, { label: "Writing a comment." }, { label: "A website automatically recording your visit.", correct: true }], rightLine: "tree3Yes", wrongLine: "tree3No" },
+          { id: "f1", question: "What is a digital footprint?", options: [{ label: "A mark we leave when we use the internet.", correct: true }, { label: "A footprint in the sand." }, { label: "A type of computer." }], rightLine: "tree1Yes", wrongLine: "tree1No" },
+          { id: "f2", question: "Which activity leaves a digital footprint?", options: [{ label: "Eating an apple." }, { label: "Watching a video online.", correct: true }, { label: "Running outside." }], rightLine: "tree2Yes", wrongLine: "tree2No" },
+          { id: "f3", question: "Which activity can leave a digital footprint?", options: [{ label: "Writing a comment online.", correct: true }, { label: "Playing with a toy." }, { label: "Sleeping." }], rightLine: "tree3Yes", wrongLine: "tree3No" },
         ],
       },
     },

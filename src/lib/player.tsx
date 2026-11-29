@@ -2,11 +2,12 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { getAvatar, type AvatarId } from "./assets";
+import { store } from "./storage";
 import { isRoomCodeValid } from "./validation";
 
 /**
- * The student's join details, kept only in this browser tab (sessionStorage).
- * Phase 1 is visual only: nothing is sent to a server or database.
+ * The student's join details, saved on this device (localStorage) until they Leave.
+ * Nothing is sent to a server or database.
  */
 export type Player = {
   roomCode: string;
@@ -16,7 +17,7 @@ export type Player = {
 
 type PlayerContextValue = {
   player: Player | null;
-  /** False until sessionStorage has been read on the client. */
+  /** False until saved data has been read on the client. */
   ready: boolean;
   join: (player: Player) => void;
   leave: () => void;
@@ -28,7 +29,7 @@ const PlayerContext = createContext<PlayerContextValue | null>(null);
 
 function readStoredPlayer(): Player | null {
   try {
-    const raw = window.sessionStorage.getItem(STORAGE_KEY);
+    const raw = store.get(STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<Player>;
     if (parsed.roomCode && isRoomCodeValid(parsed.roomCode) && parsed.nickname && getAvatar(parsed.avatarId)) {
@@ -53,20 +54,12 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
 
   const join = useCallback((next: Player) => {
     setPlayer(next);
-    try {
-      window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      // Ignore: state still lives in memory.
-    }
+    store.set(STORAGE_KEY, JSON.stringify(next));
   }, []);
 
   const leave = useCallback(() => {
     setPlayer(null);
-    try {
-      window.sessionStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // Ignore.
-    }
+    store.remove(STORAGE_KEY);
   }, []);
 
   const value = useMemo(() => ({ player, ready, join, leave }), [player, ready, join, leave]);

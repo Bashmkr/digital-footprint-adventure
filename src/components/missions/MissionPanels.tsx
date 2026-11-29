@@ -1,19 +1,20 @@
 "use client";
 
-import { Footprint } from "@/components/game/Footprint";
 import { LockBadge } from "@/components/game/LockBadge";
+import { MissionToken } from "@/components/game/MissionToken";
+import type { TokenKind } from "@/lib/missions/types";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import type { IconName } from "@/components/ui/iconPaths";
 import styles from "./MissionPanels.module.css";
 
 /** The world's short story before the first mission. */
-export function StoryCard({ title, text, onStart }: { title: string; text: string; onStart: () => void }) {
+export function StoryCard({ title, text, onStart, token = "footprint" }: { title: string; text: string; onStart: () => void; token?: TokenKind }) {
   return (
     <section className={[styles.panel, styles.story].join(" ")} aria-labelledby="story-title">
       <span className={styles.prints} aria-hidden="true">
         {[0, 1, 2, 3].map((i) => (
-          <Footprint key={i} size={44} state="faint" flip={i % 2 === 1} />
+          <MissionToken key={i} kind={token} size={44} on={false} flip={i % 2 === 1} />
         ))}
       </span>
       <h2 id="story-title" className={styles.title}>
@@ -28,12 +29,12 @@ export function StoryCard({ title, text, onStart }: { title: string; text: strin
 }
 
 /** Between missions: the finished mission's footprint lights up on the trail. */
-export function MissionComplete({ number, total, next, onNext }: { number: number; total: number; next: string; onNext: () => void }) {
+export function MissionComplete({ number, total, next, onNext, token = "footprint" }: { number: number; total: number; next: string; onNext: () => void; token?: TokenKind }) {
   return (
     <section className={[styles.panel, styles.complete].join(" ")} aria-labelledby="done-title">
       <span className={styles.prints} aria-hidden="true">
         {Array.from({ length: total }, (_, i) => (
-          <Footprint key={i} size={52} state={i < number ? "glow" : "faint"} flip={i % 2 === 1} className={i === number - 1 ? styles.newPrint : undefined} />
+          <MissionToken key={i} kind={token} size={52} on={i < number} flip={i % 2 === 1} className={i === number - 1 ? styles.newPrint : undefined} />
         ))}
       </span>
       <h2 id="done-title" className={styles.title}>
@@ -80,6 +81,11 @@ export function NextChoice({ nextName, nextHref, nextIcon = "castle", nextColor 
         <Button size="xl" variant="secondary" icon="map" href="/map">
           Explore the Map
         </Button>
+        {!nextName && (
+          <Button size="xl" icon="star" href="/hero">
+            My Cyber Hero Award
+          </Button>
+        )}
         {nextName && nextHref && (
           <Button size="xl" icon={nextIcon} href={nextHref}>
             {`Go to ${nextName}`}

@@ -3,11 +3,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { WORLDS, type WorldId } from "./assets";
 import { usePlayer } from "./player";
+import { readJson, store } from "./storage";
 
 /**
- * Adventure progress for this student, kept with their join details in this
- * browser tab (sessionStorage). Visual phase only: when the backend arrives,
- * the same shape can be loaded from and saved to the classroom session.
+ * Adventure progress, saved on this device (localStorage) for each student
+ * (room code + nickname), so stars survive a refresh or closing the browser and
+ * classmates sharing a Chromebook keep their own stars. There is no backend:
+ * progress is not synced to other devices.
  *
  * Rules: World 1 is open from the start. Each world opens when the one before it
  * is finished. Every finished world earns one Cyber Star.
@@ -33,6 +35,7 @@ type ProgressContextValue = {
 };
 
 const STORAGE_KEY = "dfa.progress";
+const keyFor = (owner: string) => `${STORAGE_KEY}:${owner}`;
 const ORDER = WORLDS.map((w) => w.id);
 
 const ProgressContext = createContext<ProgressContextValue | null>(null);
@@ -53,14 +56,12 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!ready) return;
     let next: WorldId[] = [];
-    try {
-      const raw = window.sessionStorage.getItem(STORAGE_KEY);
-      const stored = raw ? (JSON.parse(raw) as Stored) : null;
-      if (stored && stored.owner === owner && Array.isArray(stored.completed)) {
-        next = ORDER.filter((id) => stored.completed.includes(id));
-      }
-    } catch {
-      // Storage blocked: progress lives in memory only.
+    if (owner) {
+      // This student's saved stars; older versions kept one student in "dfa.progress".
+      const saved = readJson<WorldId[]>(keyFor(owner));
+      const legacy = readJson<Stored>(STORAGE_KEY);
+      const list = Array.isArray(saved) ? saved : legacy && legacy.owner === owner && Array.isArray(legacy.completed) ? legacy.completed : [];
+      next = ORDER.filter((id) => list.includes(id));
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setCompleted(next);
@@ -69,12 +70,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
 
   const save = useCallback(
     (list: WorldId[]) => {
-      try {
-        if (owner) window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ owner, completed: list } satisfies Stored));
-        else window.sessionStorage.removeItem(STORAGE_KEY);
-      } catch {
-        // Ignore.
-      }
+      if (owner) store.set(keyFor(owner), JSON.stringify(list));
     },
     [owner],
   );

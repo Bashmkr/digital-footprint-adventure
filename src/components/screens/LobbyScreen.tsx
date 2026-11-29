@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { AvatarHeadshot } from "@/components/characters/AvatarHeadshot";
 import { DigiHeadshot } from "@/components/characters/DigiHeadshot";
 import { LobbyStage } from "@/components/characters/LobbyStage";
 import { PlayerBadge } from "@/components/characters/PlayerBadge";
@@ -17,26 +16,24 @@ import { SoundToggle } from "@/components/ui/SoundToggle";
 import { getAvatar } from "@/lib/assets";
 import { DIGI_LINES, DIGI_TAP_LINES, type DigiLineId } from "@/lib/digiLines";
 import { usePlayer } from "@/lib/player";
-import { usePreview } from "@/lib/preview";
+import { useProgress } from "@/lib/progress";
 import { useSound } from "@/lib/sound";
 import { formatRoomCode } from "@/lib/validation";
 import styles from "./LobbyScreen.module.css";
 
 /** After a reaction, Digi goes back to his calm "waiting" state. */
 const MOOD_MS = 4000;
-/** Empty seats in "Your crew" until the backend can show real classmates. */
-const EMPTY_SEATS = 3;
 
 /**
- * Student lobby: Digi and the child's explorer wait together in front of the
- * Footprint Forest portal. Visual only: no realtime connection yet, so the
- * teacher's "start" and classmates arrive in the backend phase.
+ * Student lobby: Digi and the child's explorer meet in front of the Footprint
+ * Forest portal. The student starts (or continues) the adventure themselves;
+ * progress is saved on this device.
  */
 export function LobbyScreen() {
   const router = useRouter();
   const { player, ready, leave } = usePlayer();
   const { say, stop } = useSound();
-  const preview = usePreview();
+  const { stars } = useProgress();
   const avatar = getAvatar(player?.avatarId);
   const leaving = useRef(false);
   const greeted = useRef(false);
@@ -93,7 +90,7 @@ export function LobbyScreen() {
           end={
             <>
               <PlayerBadge avatar={avatar} nickname={player.nickname} />
-              <StarCounter found={0} total={4} />
+              <StarCounter found={stars} total={4} />
               <SoundToggle />
             </>
           }
@@ -116,7 +113,9 @@ export function LobbyScreen() {
           <h1 id="lobby-title" className={styles.title}>
             You are in, <span className={styles.name}>{player.nickname}</span>!
           </h1>
-          <p className={styles.message}>You&apos;re ready! Your teacher will start the adventure soon.</p>
+          <p className={styles.message}>
+            {stars > 0 ? `Welcome back! You have ${stars} Cyber Star${stars === 1 ? "" : "s"}.` : "You're ready! Tap Start Adventure to begin."}
+          </p>
 
           <p className={styles.room}>
             <span className={styles.roomLabel}>Your room</span>
@@ -130,47 +129,26 @@ export function LobbyScreen() {
               </span>
               You joined
             </li>
-            <li className={styles.now} aria-current="step">
+            <li className={styles.done}>
               <span className={styles.mark}>
-                <Icon name="hourglass" size={24} />
+                <Icon name="check" size={26} />
               </span>
-              <span role="status">Waiting for your teacher</span>
-              <span className={styles.dots} aria-hidden="true">
-                <span />
-                <span />
-                <span />
-              </span>
+              You met Digi
             </li>
-            <li className={styles.next}>
+            <li className={styles.now} aria-current="step">
               <span className={styles.mark}>
                 <Icon name="rocket" size={24} />
               </span>
-              Adventure starts
+              {stars > 0 ? "Keep exploring" : "Adventure starts"}
             </li>
           </ol>
 
-          <div className={styles.crew}>
-            <h2 className={styles.crewTitle}>Your crew</h2>
-            <ul className={styles.seats}>
-              <li className={styles.me}>
-                <AvatarHeadshot avatar={avatar} size={64} />
-                <span className={styles.ready}>Ready</span>
-              </li>
-              {Array.from({ length: EMPTY_SEATS }, (_, i) => (
-                <li key={i} className={styles.empty} aria-hidden="true" />
-              ))}
-            </ul>
-            <p className={styles.crewNote}>Classmates will appear here.</p>
-          </div>
+          <Button size="xl" icon="rocket" onClick={() => router.push("/map")} className={styles.start} autoFocus>
+            {stars > 0 ? "Continue Adventure" : "Start Adventure"}
+          </Button>
+          <p className={styles.saved}>Your Cyber Stars are saved on this device.</p>
         </section>
       </div>
-
-      {preview && (
-        // Test only (?preview=1): stands in for the teacher's Start button until the backend exists.
-        <Button icon="rocket" onClick={() => router.push("/map")} className={styles.previewStart}>
-          Teacher started (preview)
-        </Button>
-      )}
 
       <Dialog
         open={confirmLeave}

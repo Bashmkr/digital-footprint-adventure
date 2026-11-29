@@ -1,0 +1,176 @@
+/* Sits between the artwork and the cards (same layer as the backdrop, painted after it). */
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.rays {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: 180vmax;
+  height: 180vmax;
+  transform: translate(-50%, -50%);
+  animation: spin 40s linear infinite, fade 1.2s ease-out both;
+}
+
+.sparkle {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 2px 0 rgb(7 61 75 / 0.45));
+  animation: twinkle 2.4s ease-in-out infinite, pop 600ms ease-out both;
+}
+
+/* Forest: glowing footprints walk back in, leaves drift down */
+.trail {
+  position: absolute;
+  inset: 0;
+}
+
+.print {
+  position: absolute;
+  filter: drop-shadow(0 0 0 #fff) drop-shadow(0 3px 0 rgb(7 61 75 / 0.5));
+  animation: step 500ms ease-out both;
+}
+
+.leaf {
+  position: absolute;
+  top: -6%;
+  width: 18px;
+  height: 12px;
+  border: 2px solid #073d4b;
+  border-radius: 0 100% 0 100%;
+  animation: fall 6s linear infinite;
+}
+
+/* Castle and mountain: the world's magic rises above the cards */
+.row {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: clamp(16px, 4vw, 48px);
+  padding-top: clamp(150px, 22dvh, 220px);
+}
+
+.shield {
+  width: clamp(70px, 9vw, 120px);
+  aspect-ratio: 100 / 110;
+  filter: drop-shadow(0 6px 0 rgb(7 61 75 / 0.4));
+  animation: rise 700ms cubic-bezier(.3, 1.5, .6, 1) both, float 3s 1.4s ease-in-out infinite;
+}
+
+.lock {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 140px;
+  height: 140px;
+  border: 5px solid #073d4b;
+  border-radius: 50%;
+  background: #fecc56;
+  color: #073d4b;
+  animation: rise 700ms cubic-bezier(.3, 1.5, .6, 1) both;
+}
+
+.lockClosed,
+.lockOpen {
+  position: absolute;
+  display: grid;
+  place-items: center;
+}
+
+.lockClosed {
+  animation: hide 300ms 1.1s ease-in both;
+}
+
+.lockOpen {
+  animation: pop 500ms 1.2s ease-out both;
+}
+
+.snow {
+  position: absolute;
+  top: -4%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid rgb(7 61 75 / 0.25);
+  animation: fall 7s linear infinite;
+}
+
+/* Island: city lights switch on one by one */
+.city {
+  position: absolute;
+  inset: 0;
+}
+
+.light {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 3px solid #073d4b;
+  border-radius: 50%;
+  color: #073d4b;
+  animation: pop 400ms ease-out both, blink 2.2s 1s ease-in-out infinite;
+}
+
+.on {
+  animation: fade 600ms ease-out both;
+}
+
+@keyframes spin {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+}
+
+@keyframes twinkle {
+  50% { transform: translate(-50%, -50%) scale(0.6) rotate(20deg); opacity: 0.6; }
+}
+
+@keyframes pop {
+  from { transform: scale(0); opacity: 0; }
+  70% { transform: scale(1.2); }
+}
+
+@keyframes hide {
+  to { transform: scale(0); opacity: 0; }
+}
+
+@keyframes step {
+  from { opacity: 0; transform: translateY(14px) scale(0.6); }
+}
+
+@keyframes fall {
+  from { transform: translateY(0) rotate(0deg); }
+  to { transform: translateY(115dvh) rotate(360deg); }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(40px) scale(0.5); }
+}
+
+@keyframes float {
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes blink {
+  50% { opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rays, .sparkle, .print, .leaf, .shield, .lock, .lockClosed, .lockOpen, .snow, .light, .on {
+    animation: none;
+  }
+  .lockClosed { display: none; }
+  .leaf, .snow { display: none; }
+}

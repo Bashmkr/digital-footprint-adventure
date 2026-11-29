@@ -1,3 +1,53 @@
+# What changed: the complete game, all 4 worlds (29 Nov 2026)
+
+The whole Digital Footprint Adventure is now playable from start to finish: Lobby, map, all four worlds, a Cyber Star for each, and a Cyber Hero award at the end. Students play on their own (no teacher start needed), and progress is saved on the device. The landing, join, map and World Introduction screens look and work as before. Nothing changed in the backend or Supabase.
+
+## How to update your website
+
+1. Unzip `digital-footprint-adventure.zip` and replace your old project folder (or copy the changed files below over it).
+2. Run `npm install`, then `npm run build`. No new packages.
+3. Deploy as before. No new settings or environment variables.
+
+To try it on your computer: `npm install`, `npm run build`, `npm run start`, then open http://localhost:3000.
+
+## What students play
+
+Every world has the same shape: story, Mission 1, Mission 2, Mission 3, Final Challenge, restore celebration, Cyber Star, next world opens. Wrong answers never cost anything: Digi gives a gentle hint ("Try again, Cyber Explorer!", "Almost there!", "Let's look carefully!") and the child tries again. No timers.
+
+- **World 01 Footprint Forest:** as before, with your updated trail answers ("Yes, your online activity may be recorded.", "No, not by itself.", "Yes.") and final questions 2 and 3. When the forest is restored, glowing footprints walk back in, light rays turn and leaves drift down over the Ancient Tree.
+- **World 02 Privacy Castle:** Private or Public? (drag 7 cards: OK to share with a grown-up's OK, or Keep private), The Sharing Shield (5 safe-sharing choices), Build the Privacy Shield (tap the 3 safe actions to collect shield pieces), Restore the Shields (your 3 questions). Shields rise over the castle at the end.
+- **World 03 Password Mountain:** Strong or Weak? (sort the 5 pretend passwords), Strengthen the Gate (tap the 4 things that make tom, 1111 and dog stronger), Password Safety (5 choices), Unlock the Gates (your 3 questions). The big lock opens. Students never type or create a password.
+- **World 04 Cyber Hero Island:** Kind or Unkind? (6 cards), The Digital Hero Choices (5 choices), Build Your Hero Reputation (tap the 6 hero actions to light the city), Power the Island (your 3 questions). City lights switch on.
+- **Cyber Hero award (`/hero`):** after the 4th star, Digi celebrates with confetti, the award shows the student's name and all 4 stars, and each world has a **Replay** button. The finished map also shows a **My Cyber Hero Award** button.
+
+## Other changes
+
+- **Lobby:** the student taps **Start Adventure** (or **Continue Adventure** when they have stars). The "Waiting for your teacher" step and the empty "Your crew" seats are gone, because there is no teacher connection yet. The Lobby star counter now shows the real stars.
+- **Saving:** stars and the current mission are saved on the device for each student (room code + nickname), so a refresh or closing the browser keeps them, and classmates sharing a Chromebook keep their own stars. Progress does not move between devices (there is no backend).
+- **Replay:** any finished world can be played again from the map, its intro (**Play Again**) or the award. Replays earn no extra star.
+- **Drag and drop** still has the tap alternative: tap the card, then tap a box (or tap a box straight away).
+- **Removed:** the "coming soon" mission screen and the Lobby's preview-only start button. Preview mode (`?preview=1`) still adds **Skip (preview)** in every world for testing.
+- **Pictures:** activity pictures use the app's rounded icon set on coloured discs, as in World 01. Worlds 02 to 04 use their approved world artwork. No new characters or stock images.
+
+## New files
+- `src/lib/missions/privacyCastle.ts`, `passwordMountain.ts`, `cyberHeroIsland.ts` (all words and answers) and `castleLines.ts`, `mountainLines.ts`, `islandLines.ts` (128 new Digi lines)
+- `src/components/game/RestoreEffect.tsx` (the restore celebrations), `src/components/game/MissionToken.tsx` (shield pieces, keys, city lights)
+- `src/components/screens/CyberHeroScreen.tsx`, `src/app/hero/page.tsx`
+- `src/lib/storage.ts` (saving on the device)
+
+## Changed files
+- `src/lib/missions/footprintForest.ts`, `forestLines.ts`, `types.ts`, `index.ts`, `missionProgress.ts`
+- `src/components/missions/DiscoverGrid.tsx`, `TrailQuiz.tsx`, `ChallengeQuiz.tsx`, `SortDeck.tsx`, `MissionPanels.tsx`, `MissionShell.tsx` (each world's words, tokens and layout)
+- `src/components/screens/WorldMissionScreen.tsx`, `LobbyScreen.tsx`, `MapScreen.tsx`, `src/components/layout/AdventureFrame.tsx`
+- `src/lib/progress.tsx`, `player.tsx`, `sound.tsx`, `digiLines.ts`, `src/components/ui/iconPaths.ts` (43 new pictures)
+- `src/app/world/[worldId]/mission/page.tsx`, `README.md`
+- Removed: `src/components/screens/MissionSoonScreen.tsx`
+
+## Tests
+Screenshots of every world at all five sizes are in `full-game-screenshots/` in the project files.
+
+---
+
 # What changed: World 01 art, Batch 1 Environments (18 Nov 2026)
 
 The illustrated forest background you uploaded now sits behind the World 01 story and Missions 1 to 3, on Chromebook and iPad in both orientations. It starts faded and regains colour as missions are finished, as before. Gameplay, questions, scoring, saving and progression are unchanged. The Final Challenge now shows your Magical Ancient Tree background (`ff-bg-ancient-tree-*.webp`). The reward screen shows the Ancient Tree in full colour only until the Restored Forest background arrives.

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Footprint } from "@/components/game/Footprint";
+import { MissionToken } from "@/components/game/MissionToken";
 import { Icon } from "@/components/ui/Icon";
 import type { DigiLineId } from "@/lib/digiLines";
 import type { DiscoverMission } from "@/lib/missions/types";
@@ -29,6 +30,11 @@ export function DiscoverGrid({ activity, onSay, onDone }: DiscoverGridProps) {
   const [wobble, setWobble] = useState<{ id: string; n: number } | null>(null);
   const goal = activity.items.filter((i) => i.correct).length;
   const finished = found.length === goal;
+  const token = activity.token ?? "footprint";
+  const foundTag = activity.foundTag ?? "Yes!";
+  const cols = activity.items.length > 6 ? 4 : 3;
+  // Many tiles or long labels: in portrait, tiles lay the picture beside the words.
+  const dense = activity.items.length > 6 || activity.items.some((i) => i.label.length > 28);
 
   const tap = (id: string) => {
     if (finished || found.includes(id)) return;
@@ -51,12 +57,12 @@ export function DiscoverGrid({ activity, onSay, onDone }: DiscoverGridProps) {
       <p className={styles.count} aria-live="polite">
         <span className={styles.slots} aria-hidden="true">
           {Array.from({ length: goal }, (_, i) => (
-            <Footprint key={i} size={36} state={i < found.length ? "glow" : "faint"} flip={i % 2 === 1} className={i < found.length ? styles.slotOn : undefined} />
+            <MissionToken key={i} kind={token} size={36} on={i < found.length} flip={i % 2 === 1} className={i < found.length ? styles.slotOn : undefined} />
           ))}
         </span>
-        Footprints found: {found.length} of {goal}
+        {activity.countLabel ?? "Footprints found"}: {found.length} of {goal}
       </p>
-      <ul className={styles.grid}>
+      <ul className={[styles.grid, dense ? styles.dense : ""].join(" ")} style={{ ["--cols" as string]: cols }}>
         {activity.items.map((item, i) => {
           const isFound = found.includes(item.id);
           const isTried = tried.includes(item.id);
@@ -72,21 +78,28 @@ export function DiscoverGrid({ activity, onSay, onDone }: DiscoverGridProps) {
                 ].join(" ")}
                 style={{ ["--tint" as string]: TINTS[i % TINTS.length] }}
                 onClick={() => tap(item.id)}
-                aria-label={`${item.label}${isFound ? ", online, footprint found" : isTried ? `, ${activity.wrongTag.toLowerCase()}` : ""}`}
+                aria-label={`${item.label}${isFound ? `, ${foundTag.toLowerCase()}` : isTried ? `, ${activity.wrongTag.toLowerCase()}` : ""}`}
                 data-item={item.id}
+                data-answer={item.correct ? "right" : "wrong"}
                 data-state={isFound ? "found" : isTried ? "tried" : "idle"}
               >
                 <span className={styles.picture} aria-hidden="true">
                   {item.image ? <img src={item.image} alt="" /> : <Icon name={item.icon} size={76} />}
                   {isFound && (
                     <span className={styles.prints}>
-                      <Footprint size={40} />
-                      <Footprint size={40} flip />
+                      {token === "footprint" ? (
+                        <>
+                          <Footprint size={40} />
+                          <Footprint size={40} flip />
+                        </>
+                      ) : (
+                        <MissionToken kind={token} size={44} on />
+                      )}
                     </span>
                   )}
                 </span>
                 <span className={styles.label}>{item.label}</span>
-                {isFound && <span className={[styles.tag, styles.tagOn].join(" ")}>Online</span>}
+                {isFound && <span className={[styles.tag, styles.tagOn].join(" ")}>{foundTag}</span>}
                 {isTried && <span className={styles.tag}>{activity.wrongTag}</span>}
               </button>
             </li>

@@ -16,14 +16,12 @@ type TrailQuizProps = {
   onDone: () => void;
 };
 
-/** Start of the trail and one stone per checkpoint (viewBox 1000×170). */
-const POINTS = [
-  { x: 50, y: 120 },
-  { x: 280, y: 52 },
-  { x: 510, y: 122 },
-  { x: 740, y: 50 },
-  { x: 950, y: 110 },
-];
+/** Start of the trail and one stone per checkpoint, zig-zagging along the strip (viewBox 1000×170). */
+const pointsFor = (checkpoints: number) =>
+  Array.from({ length: checkpoints + 1 }, (_, i) => ({
+    x: Math.round(50 + (900 * i) / checkpoints),
+    y: i === 0 ? 120 : i % 2 ? 52 : 122,
+  }));
 
 const segment = (a: { x: number; y: number }, b: { x: number; y: number }) => {
   const dx = (b.x - a.x) / 2;
@@ -43,7 +41,7 @@ export function TrailQuiz({ activity, onSay, onDone }: TrailQuizProps) {
   const total = activity.checkpoints.length;
   const q = activity.checkpoints[Math.min(at, total - 1)];
   const finished = at >= total;
-  const points = POINTS.slice(0, total + 1);
+  const points = pointsFor(total);
 
   const answer = (i: number) => {
     if (finished || right !== null || wrong.includes(i)) return;
@@ -97,7 +95,7 @@ export function TrailQuiz({ activity, onSay, onDone }: TrailQuizProps) {
       {!finished ? (
         <section key={q.id} className={styles.card} aria-live="polite">
           <p className={styles.kicker}>
-            Checkpoint {at + 1} of {total}
+            {activity.stepLabel ?? "Checkpoint"} {at + 1} of {total}
           </p>
           <div className={styles.scene}>
             {q.icon && (
@@ -133,7 +131,7 @@ export function TrailQuiz({ activity, onSay, onDone }: TrailQuizProps) {
           </div>
         </section>
       ) : (
-        <p className={styles.allLit}>The trail is glowing!</p>
+        <p className={styles.allLit}>{activity.doneText ?? "The trail is glowing!"}</p>
       )}
     </div>
   );

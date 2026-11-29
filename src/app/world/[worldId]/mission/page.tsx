@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { MissionSoonScreen } from "@/components/screens/MissionSoonScreen";
 import { WorldMissionScreen } from "@/components/screens/WorldMissionScreen";
 import { WORLD_MISSIONS } from "@/lib/missions";
 import { WORLDS, type WorldId } from "@/lib/assets";
@@ -22,6 +21,5 @@ export default async function MissionPage({ params }: Params) {
   const world = find((await params).worldId);
   if (!world) notFound();
   const id = world.id as WorldId;
-  const content = WORLD_MISSIONS[id];
-  return content ? <WorldMissionScreen worldId={id} content={content} /> : <MissionSoonScreen worldId={id} />;
+  return <WorldMissionScreen worldId={id} content={WORLD_MISSIONS[id]} />;
 }

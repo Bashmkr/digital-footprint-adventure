@@ -179,6 +179,7 @@ export function SortDeck({ activity, onSay, onDone }: SortDeckProps) {
                 }}
                 aria-label={`${current.text}. Drag to a basket, or tap a basket.`}
                 data-card={current.id}
+                data-answer={current.bin}
               >
                 <span className={styles.cardIcon} aria-hidden="true">
                   {current.image ? <img src={current.image} alt="" /> : <Icon name={current.icon} size={64} />}

@@ -31,6 +31,8 @@ type MissionShellProps = {
   line: DigiLineId;
   mood: DigiMood;
   onDigiTap?: (count: number) => void;
+  /** Drawn over the artwork, behind the activity (the world's restore celebration). */
+  overlay?: React.ReactNode;
   /** Teacher/tester shortcut shown only in preview mode. */
   onPreviewSkip?: () => void;
   children: React.ReactNode;
@@ -42,12 +44,13 @@ type MissionShellProps = {
  * activity area. Worlds 02–04 can reuse it with their own scene and content.
  */
 export function MissionShell(props: MissionShellProps) {
-  const { scene, sceneFilter, avatar, nickname, stars, starBump, steps, current, heading, instruction, line, mood, onDigiTap, onPreviewSkip, children } = props;
+  const { scene, sceneFilter, avatar, nickname, stars, starBump, steps, current, heading, instruction, line, mood, onDigiTap, onPreviewSkip, overlay, children } = props;
   return (
     <AdventureFrame
       scene={scene}
       sceneVariant="clear"
       sceneFilter={sceneFilter}
+      sceneOverlay={overlay}
       fixed
       header={
         <GameHeader
