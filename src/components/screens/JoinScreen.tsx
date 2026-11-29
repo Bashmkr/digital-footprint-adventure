@@ -18,6 +18,7 @@ import { SoundToggle } from "@/components/ui/SoundToggle";
 import { TextField } from "@/components/ui/TextField";
 import { AVATARS, getAvatar, type AvatarId } from "@/lib/assets";
 import { DIGI_LINES, type DigiLineId } from "@/lib/digiLines";
+import { live } from "@/lib/live";
 import { usePlayer } from "@/lib/player";
 import { ROOM_PARAM, readRoomParam } from "@/lib/roomLink";
 import {
@@ -48,6 +49,8 @@ export function JoinScreen() {
   const [avatarId, setAvatarId] = useState<AvatarId | null>(null);
   const initialised = useRef(false);
   const nameRef = useRef<HTMLInputElement>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   // Read the room link once (?room=482913), otherwise restore what the child typed before.
   useEffect(() => {
@@ -78,24 +81,63 @@ export function JoinScreen() {
   const digiLine: DigiLineId =
     step === 0 ? (link === "invalid" ? "wrongLink" : "keypad") : step === 1 ? (link === "valid" ? "fromLink" : "name") : "explorer";
 
-  const submitCode = useCallback(() => {
-    if (isRoomCodeValid(roomCode)) setStep(1);
+  const submitCode = useCallback(async () => {
+    if (!isRoomCodeValid(roomCode)) return;
+    const server = live();
+    if (server) {
+      // Live class: the room must exist and still be open.
+      setBusy(true);
+      const room = await server.getRoom(roomCode).catch(() => undefined);
+      setBusy(false);
+      if (room === undefined) return setError("We can't reach the classroom. Check the internet and try again.");
+      if (!room || room.status === "ended") return setError("We can't find that room. Check the numbers with your teacher.");
+    }
+    setError(null);
+    setStep(1);
   }, [roomCode]);
 
   const changeRoom = () => {
+    setError(null);
     setRoomCode("");
     setLink("none");
     setStep(0);
   };
 
   const goBack = () => {
+    setError(null);
     if (step === 0) router.push("/");
     else setStep((step - 1) as Step);
   };
 
-  const finish = () => {
-    if (!isRoomCodeValid(roomCode) || !isNicknameValid(nickname) || !avatarId) return;
-    join({ roomCode, nickname: nickname.trim(), avatarId });
+  const finish = async () => {
+    if (!isRoomCodeValid(roomCode) || !isNicknameValid(nickname) || !avatarId || busy) return;
+    const name = nickname.trim();
+    const server = live();
+    let ticket: { id: string; key: string } | undefined;
+    if (server) {
+      // Live class: join the teacher's room (the same student coming back keeps their place).
+      setBusy(true);
+      const sameRoom = player?.live && player.roomCode === roomCode && player.nickname.toLowerCase() === name.toLowerCase();
+      const result = await server.join(roomCode, name, avatarId, sameRoom ? player?.live?.key : undefined).catch(() => "offline" as const);
+      setBusy(false);
+      if (result === "room not found") {
+        setError("That room has closed. Check the numbers with your teacher.");
+        setStep(0);
+        return;
+      }
+      if (result === "name taken") {
+        setError("Someone in this room already has that name. Add a letter, like Sara B.");
+        setStep(1);
+        return;
+      }
+      if (result === "offline") {
+        setError("We can't reach the classroom. Check the internet and try again.");
+        return;
+      }
+      ticket = result;
+    }
+    setError(null);
+    join({ roomCode, nickname: name, avatarId, ...(ticket ? { live: ticket } : {}) });
     router.push("/lobby");
   };
 
@@ -140,12 +182,26 @@ export function JoinScreen() {
               <div className={styles.codeInfo}>
                 <h1 className={styles.stepTitle}>Room code</h1>
                 <CodeSlots value={roomCode} length={ROOM_CODE_LENGTH} label="Room code" />
-                <p className={styles.hint}>{ROOM_CODE_LENGTH} numbers from your teacher</p>
+                {error ? (
+                  <p className={styles.error} role="alert">
+                    {error}
+                  </p>
+                ) : (
+                  <p className={styles.hint}>{ROOM_CODE_LENGTH} numbers from your teacher</p>
+                )}
                 <Button variant="secondary" icon="back" onClick={goBack} className={styles.codeBack}>
                   Back
                 </Button>
               </div>
-              <NumberKeypad value={roomCode} length={ROOM_CODE_LENGTH} onChange={setRoomCode} onSubmit={submitCode} />
+              <NumberKeypad
+                value={roomCode}
+                length={ROOM_CODE_LENGTH}
+                onChange={(v) => {
+                  setError(null);
+                  setRoomCode(v);
+                }}
+                onSubmit={() => void submitCode()}
+              />
             </div>
           )}
 
@@ -174,7 +230,10 @@ export function JoinScreen() {
                 id="nickname"
                 label="Your name"
                 value={nickname}
-                onChange={(e) => setNickname(cleanNickname(e.target.value))}
+                onChange={(e) => {
+                  setError(null);
+                  setNickname(cleanNickname(e.target.value));
+                }}
                 placeholder="First name"
                 autoComplete="off"
                 autoCapitalize="words"
@@ -183,6 +242,11 @@ export function JoinScreen() {
                 enterKeyHint="next"
                 hint="Use your first name or a nickname."
               />
+              {error && (
+                <p className={styles.error} role="alert">
+                  {error}
+                </p>
+              )}
               <div className={styles.actions}>
                 <Button variant="secondary" icon="back" onClick={goBack}>
                   Back
@@ -214,10 +278,15 @@ export function JoinScreen() {
                 <Button variant="secondary" icon="back" onClick={goBack}>
                   Back
                 </Button>
-                <Button size="lg" icon="rocket" onClick={finish} disabled={!avatarId}>
-                  Join Game
+                <Button size="lg" icon="rocket" onClick={finish} disabled={!avatarId || busy}>
+                  {busy ? "Joining..." : "Join Game"}
                 </Button>
               </div>
+              {error && (
+                <p className={styles.error} role="alert">
+                  {error}
+                </p>
+              )}
             </div>
           )}
         </section>

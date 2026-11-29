@@ -13,6 +13,8 @@ export type Player = {
   roomCode: string;
   nickname: string;
   avatarId: AvatarId;
+  /** Live class mode: this student's place in the teacher's room (id + secret key). */
+  live?: { id: string; key: string };
 };
 
 type PlayerContextValue = {

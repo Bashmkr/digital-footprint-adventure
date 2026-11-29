@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { WorldId } from "../assets";
 import { usePlayer } from "../player";
+import { reportLive } from "../live/report";
 import { readJson, store } from "../storage";
 
 /**
@@ -30,9 +31,11 @@ export function useMissionStep(worldId: WorldId) {
 
   useEffect(() => {
     if (!ready) return;
+    const at = read(owner).steps[worldId] ?? 0;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setStepState(read(owner).steps[worldId] ?? 0);
-  }, [ready, owner, worldId]);
+    setStepState(at);
+    reportLive(player, { world: worldId, mission: at });
+  }, [ready, owner, worldId, player]);
 
   const setStep = useCallback(
     (n: number | null) => {
@@ -41,8 +44,9 @@ export function useMissionStep(worldId: WorldId) {
       if (n === null) delete s.steps[worldId];
       else s.steps[worldId] = n;
       if (owner) store.set(keyFor(owner), JSON.stringify(s));
+      if (n !== null) reportLive(player, { world: worldId, mission: n });
     },
-    [owner, worldId],
+    [owner, worldId, player],
   );
 
   return { step, setStep };

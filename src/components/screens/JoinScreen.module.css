@@ -280,3 +280,15 @@
   .codeStep { grid-template-columns: 1fr; }
   .avatarGrid > * { max-height: 26dvh; }
 }
+
+.error {
+  margin: 0;
+  padding: 8px 14px;
+  border: 2px solid var(--color-coral);
+  border-radius: var(--radius-sm);
+  background: var(--color-coral-100);
+  color: var(--text-primary);
+  font-size: var(--font-size-caption);
+  font-weight: 700;
+  text-align: center;
+}

@@ -1,3 +1,32 @@
+# What changed: live class mode, like Kahoot (29 Nov 2026)
+
+Teachers can now run the game live with their class: create a room, students join at the same time with the code, and the teacher sees who finished, who is still playing and who was fastest. Without Supabase settings the game works exactly as before (students start on their own).
+
+## How the teacher uses it
+
+1. Open the website and tap **Teacher** (or go to `/teacher`), then **Create a room**.
+2. Show the big 6-digit code, the QR code or the link on the board.
+3. Students join with the code, type a name and pick an explorer. They wait in the Lobby ("Waiting for your teacher") and can see their classmates arrive. The teacher sees each name appear and can remove one with the x.
+4. Press **Start**: every student goes to the map together.
+5. The live dashboard ranks the class: finished students first by their time, then everyone else by progress. Each row shows a 16-step progress bar, where the student is (for example "World 02: mission 3") and their stars. Late students can still join.
+6. Press **End game** to show the podium, "Our Cyber Heroes!", with the full ranking.
+
+## Turn it on (once)
+
+1. Create a free Supabase project.
+2. Supabase → SQL Editor → New query: paste all of `supabase/live-class.sql` and press Run.
+3. Supabase → Project Settings → API: copy the **Project URL** and the **anon public** key (never the service_role key).
+4. Vercel → your project → Settings → Environment Variables: add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`, then redeploy.
+
+## Safety
+
+No student accounts. Only the nickname and game progress are stored, and rooms are deleted after 2 days. Nobody can change the data directly: the teacher's actions need the room's secret key, and each student can only update their own progress.
+
+## Checked
+
+- Live mode with a teacher and 3 students at once: 16 of 16 checks passed on two laptop sizes with tablet-sized students (wrong code, duplicate name, waiting room, Start, live ranking, finish time, podium, refresh keeps results, no errors). This used a built-in test server; the real Supabase connection is tested once the project keys are added.
+- The normal game without Supabase: 16 of 16 checks passed.
+
 # What changed: the complete game, all 4 worlds (29 Nov 2026)
 
 The whole Digital Footprint Adventure is now playable from start to finish: Lobby, map, all four worlds, a Cyber Star for each, and a Cyber Hero award at the end. Students play on their own (no teacher start needed), and progress is saved on the device. The landing, join, map and World Introduction screens look and work as before. Nothing changed in the backend or Supabase.

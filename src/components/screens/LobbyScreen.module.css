@@ -193,7 +193,9 @@
 
 .seats {
   display: flex;
-  gap: var(--space-4);
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px 12px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -345,4 +347,27 @@
   font-size: var(--font-size-caption);
   font-weight: 700;
   text-align: center;
+}
+
+.seats li {
+  position: relative;
+}
+
+.seats .ready {
+  max-width: 76px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 16px;
+}
+
+.more {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 3px solid var(--color-dark-teal);
+  border-radius: 50%;
+  background: var(--color-cyan-100);
+  font-weight: 800;
 }

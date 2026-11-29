@@ -20,6 +20,9 @@ export type DigiLineId =
   | "explorer"
   | "wrongLink"
   | "lobbyIn"
+  | "lobbyWait"
+  | "lobbyGo"
+  | "teacherHi"
   | "tapHello"
   | "tapHappy"
   | "tapReady"
@@ -67,6 +70,9 @@ export const DIGI_LINES: Record<DigiLineId, DigiLine> = {
   explorer: { text: "Pick your explorer!", file: "06-explorer.mp3", mood: "excited" },
   wrongLink: { text: "Let's type the room code together.", file: "07-wrong-link.mp3", mood: "encouraging" },
   lobbyIn: { text: "Yay! You're in! Tap Start Adventure when you're ready.", file: "08-lobby-in.mp3", mood: "excited" },
+  lobbyWait: { text: "Yay! You're in! Your teacher will start the adventure soon.", file: "202-lobby-wait.mp3", mood: "excited" },
+  lobbyGo: { text: "Your teacher started the adventure! Let's go!", file: "203-lobby-go.mp3", mood: "excited" },
+  teacherHi: { text: "Hello, teacher! Make a room and show the code to your class.", file: "204-teacher-hi.mp3", mood: "happy" },
   tapHello: { text: "Hi there, explorer!", file: "09-tap-hello.mp3", mood: "happy" },
   tapHappy: { text: "I'm so happy you're here!", file: "10-tap-happy.mp3", mood: "happy" },
   tapReady: { text: "Ready for an adventure?", file: "11-tap-ready.mp3", mood: "excited" },

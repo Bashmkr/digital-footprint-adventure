@@ -14,6 +14,7 @@ import { SoundToggle } from "@/components/ui/SoundToggle";
 import { WORLDS, getAvatar, type WorldId } from "@/lib/assets";
 import { DIGI_LINES, DIGI_TAP_LINES, type DigiLineId } from "@/lib/digiLines";
 import { DIGI_REACTIONS } from "@/lib/digiReactions";
+import { useLiveRoom } from "@/lib/live/useLiveRoom";
 import { MAP_ART } from "@/lib/mapArt";
 import { usePlayer } from "@/lib/player";
 import { useProgress, type WorldState } from "@/lib/progress";
@@ -69,6 +70,12 @@ export function MapScreen() {
   useEffect(() => {
     if (ready && (!player || !avatar)) router.replace("/join");
   }, [ready, player, avatar, router]);
+
+  // Live class: until the teacher presses Start, students wait in the Lobby.
+  const { room } = useLiveRoom(player?.live ? player.roomCode : null);
+  useEffect(() => {
+    if (room?.status === "waiting") router.replace("/lobby");
+  }, [room, router]);
 
   /** The next island opens: lock off, colour in, Digi walks over (Happy). */
   const startUnlock = useCallback(

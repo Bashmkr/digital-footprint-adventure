@@ -17,6 +17,8 @@ import { getAvatar } from "@/lib/assets";
 import { DIGI_LINES, DIGI_TAP_LINES, type DigiLineId } from "@/lib/digiLines";
 import { usePlayer } from "@/lib/player";
 import { useProgress } from "@/lib/progress";
+import { useLiveRoom } from "@/lib/live/useLiveRoom";
+import { AvatarHeadshot } from "@/components/characters/AvatarHeadshot";
 import { useSound } from "@/lib/sound";
 import { formatRoomCode } from "@/lib/validation";
 import styles from "./LobbyScreen.module.css";
@@ -38,7 +40,12 @@ export function LobbyScreen() {
   const leaving = useRef(false);
   const greeted = useRef(false);
   const moodTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [line, setLine] = useState<DigiLineId>("lobbyIn");
+  // Live class mode: wait in the teacher's room until the teacher presses Start.
+  const liveCode = player?.live ? player.roomCode : null;
+  const { room, players } = useLiveRoom(liveCode);
+  const waiting = Boolean(liveCode) && room?.status === "waiting";
+  const removed = Boolean(liveCode) && room !== undefined && players.length > 0 && !players.some((p) => p.id === player?.live?.id);
+  const [line, setLine] = useState<DigiLineId>(liveCode ? "lobbyWait" : "lobbyIn");
   const [reacting, setReacting] = useState(true);
   const [confirmLeave, setConfirmLeave] = useState(false);
 
@@ -50,7 +57,7 @@ export function LobbyScreen() {
   useEffect(() => {
     if (player && avatar && !greeted.current) {
       greeted.current = true;
-      say("lobbyIn");
+      say(player.live ? "lobbyWait" : "lobbyIn");
       moodTimer.current = setTimeout(() => setReacting(false), MOOD_MS);
     }
   }, [player, avatar, say]);
@@ -58,6 +65,16 @@ export function LobbyScreen() {
   useEffect(() => () => {
     if (moodTimer.current) clearTimeout(moodTimer.current);
   }, []);
+
+  // The teacher pressed Start: everyone goes to the map together.
+  const started = Boolean(liveCode) && room?.status === "playing" && !removed;
+  useEffect(() => {
+    if (!started || leaving.current) return;
+    setLine("lobbyGo");
+    say("lobbyGo");
+    const t = setTimeout(() => router.push("/map"), 1800);
+    return () => clearTimeout(t);
+  }, [started, say, router]);
 
   if (!player || !avatar) {
     return <AdventureFrame header={<GameHeader />}>{null}</AdventureFrame>;
@@ -114,7 +131,13 @@ export function LobbyScreen() {
             You are in, <span className={styles.name}>{player.nickname}</span>!
           </h1>
           <p className={styles.message}>
-            {stars > 0 ? `Welcome back! You have ${stars} Cyber Star${stars === 1 ? "" : "s"}.` : "You're ready! Tap Start Adventure to begin."}
+            {started
+              ? "Your teacher started the adventure. Here we go!"
+              : waiting
+              ? "You're ready! Your teacher will start the adventure soon."
+              : stars > 0
+                ? `Welcome back! You have ${stars} Cyber Star${stars === 1 ? "" : "s"}.`
+                : "You're ready! Tap Start Adventure to begin."}
           </p>
 
           <p className={styles.room}>
@@ -129,13 +152,29 @@ export function LobbyScreen() {
               </span>
               You joined
             </li>
-            <li className={styles.done}>
-              <span className={styles.mark}>
-                <Icon name="check" size={26} />
-              </span>
-              You met Digi
-            </li>
-            <li className={styles.now} aria-current="step">
+            {waiting || started ? (
+              <li className={started ? styles.done : styles.now} aria-current={started ? undefined : "step"}>
+                <span className={styles.mark}>
+                  <Icon name={started ? "check" : "hourglass"} size={24} />
+                </span>
+                <span role="status">{started ? "Your teacher started!" : "Waiting for your teacher"}</span>
+                {!started && (
+                  <span className={styles.dots} aria-hidden="true">
+                    <span />
+                    <span />
+                    <span />
+                  </span>
+                )}
+              </li>
+            ) : (
+              <li className={styles.done}>
+                <span className={styles.mark}>
+                  <Icon name="check" size={26} />
+                </span>
+                You met Digi
+              </li>
+            )}
+            <li className={started ? styles.now : waiting ? styles.next : styles.now} aria-current={waiting ? undefined : "step"}>
               <span className={styles.mark}>
                 <Icon name="rocket" size={24} />
               </span>
@@ -143,9 +182,30 @@ export function LobbyScreen() {
             </li>
           </ol>
 
-          <Button size="xl" icon="rocket" onClick={() => router.push("/map")} className={styles.start} autoFocus>
-            {stars > 0 ? "Continue Adventure" : "Start Adventure"}
-          </Button>
+          {liveCode && !removed ? (
+            <div className={styles.crew}>
+              <h2 className={styles.crewTitle}>Your class ({players.length})</h2>
+              <ul className={styles.seats}>
+                {players.slice(0, 7).map((p) => {
+                  const a = getAvatar(p.avatarId);
+                  return (
+                    <li key={p.id} className={p.id === player.live?.id ? styles.me : undefined} title={p.nickname}>
+                      {a && <AvatarHeadshot avatar={a} size={52} />}
+                      <span className={styles.ready}>{p.id === player.live?.id ? "You" : p.nickname}</span>
+                    </li>
+                  );
+                })}
+                {players.length > 7 && <li className={styles.more}>+{players.length - 7}</li>}
+              </ul>
+            </div>
+          ) : null}
+
+          {!waiting && !started && (
+            <Button size="xl" icon="rocket" onClick={() => router.push("/map")} className={styles.start} autoFocus>
+              {stars > 0 ? "Continue Adventure" : "Start Adventure"}
+            </Button>
+          )}
+          {removed && <p className={styles.saved}>Your teacher&apos;s room has changed. You can keep playing on your own.</p>}
           <p className={styles.saved}>Your Cyber Stars are saved on this device.</p>
         </section>
       </div>

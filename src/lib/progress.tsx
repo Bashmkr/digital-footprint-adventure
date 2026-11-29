@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { WORLDS, type WorldId } from "./assets";
 import { usePlayer } from "./player";
+import { reportLive } from "./live/report";
 import { readJson, store } from "./storage";
 
 /**
@@ -66,7 +67,8 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setCompleted(next);
     setLoadedFor(owner);
-  }, [ready, owner]);
+    reportLive(player, { completed: next });
+  }, [ready, owner, player]);
 
   const save = useCallback(
     (list: WorldId[]) => {
@@ -92,12 +94,13 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
         if (prev.includes(id)) return prev;
         const next = ORDER.filter((w) => w === id || prev.includes(w));
         save(next);
+        reportLive(player, { completed: next, world: null, mission: 0 });
         return next;
       });
       setJustCompleted(id);
       setJustCelebrated(Boolean(opts?.celebrated));
     },
-    [save, completed],
+    [save, completed, player],
   );
 
   const value = useMemo<ProgressContextValue>(() => {

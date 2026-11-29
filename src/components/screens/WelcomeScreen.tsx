@@ -9,6 +9,7 @@ import { GameHeader } from "@/components/layout/GameHeader";
 import { Wordmark } from "@/components/layout/Wordmark";
 import { WorldStrip } from "@/components/layout/WorldStrip";
 import { Button } from "@/components/ui/Button";
+import { LIVE_ENABLED } from "@/lib/live";
 import { SoundToggle } from "@/components/ui/SoundToggle";
 import { DIGI_LINES, type DigiLineId } from "@/lib/digiLines";
 import { useSound } from "@/lib/sound";
@@ -45,6 +46,11 @@ export function WelcomeScreen() {
         <GameHeader
           end={
             <>
+              {LIVE_ENABLED && (
+                <Button variant="secondary" icon="school" href="/teacher">
+                  Teacher
+                </Button>
+              )}
               <StarCounter found={0} total={4} />
               <SoundToggle />
             </>

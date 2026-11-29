@@ -134,19 +134,18 @@ When a world without its own missions yet is finished (preview), the map plays: 
 
 After World 01 the star is celebrated in the forest, so the map plays only the unlock (no second dialog).
 
-## What works now and what needs the backend
+## What works now
 
-| Feature | Now | Needs backend later |
+| Feature | Without Supabase | With Supabase (live class mode) |
 |---|---|---|
-| Room code entry (keypad, keyboard, paste) | Works | Checking that the room really exists |
-| Room link `/join?room=…` | Works | QR images, generated in the teacher dashboard |
-| Name and explorer choice | Works (kept in the tab) | Saving the player to the room |
-| Lobby, Digi and explorer taps, Start Adventure, Leave dialog | Works (student-controlled) | Optional teacher start |
-| Island map: taps, locks, stars, trail, Digi | Works | — |
-| World Introduction screens | Works | — |
-| Missions | All 4 worlds playable, Cyber Hero award, replay | Teacher pause and reveal (approved for later) |
-| Progress: locked / open / finished, Cyber Stars | Works, saved on this device | Syncing progress to a class account |
-| Digi recorded voice | System ready, no clips yet | Only the 201 audio files |
+| Room code entry (keypad, keyboard, paste) | Works, any 6 digits | Checks the room really exists |
+| Room link `/join?room=…` and QR | Link works | Teacher page shows the link and a QR code |
+| Name and explorer choice | Works | Saved to the room, duplicate names refused |
+| Lobby | Student taps Start Adventure | "Waiting for your teacher", then everyone starts together |
+| Island map, World Introduction, all 4 worlds, Cyber Hero award | Works | Works, progress also sent to the teacher |
+| Progress and Cyber Stars | Saved on this device | Saved on this device and shown live on the teacher dashboard |
+| Teacher dashboard `/teacher` | Shows setup instructions | Room, live ranking, who finished, fastest, podium |
+| Digi recorded voice | System ready, no clips yet | Same |
 
 ## Project structure
 
@@ -191,14 +190,23 @@ src/
 - Fredoka (titles) and Nunito Sans (body, dialogue, buttons) are self-hosted through `@fontsource`, so they work on school networks that block Google Fonts.
 - Interface icons are Material Symbols Rounded (weight 600). Only the icons in use are bundled, in `src/components/ui/iconPaths.ts`.
 
-## Supabase
+## Supabase and live class mode
 
-Phase 1 does not connect to Supabase. When it is needed:
+The game works without Supabase. Adding Supabase turns on **live class mode** (Kahoot style): the teacher opens `/teacher`, creates a room, students join with the code or QR, wait in the Lobby, and the teacher presses **Start**. The dashboard ranks students live (finished first by time, then by progress) and **End game** shows a podium.
 
-1. Copy `.env.example` to `.env.local`.
-2. Fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` from Supabase → Project Settings → API.
+Setup, once:
+
+1. Create a free project at supabase.com.
+2. In Supabase → **SQL Editor** → New query, paste all of `supabase/live-class.sql` and press **Run**. It is safe to run again.
+3. From Supabase → Project Settings → API copy the **Project URL** and the **anon public** key.
+4. Locally: copy `.env.example` to `.env.local` and fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+5. On Vercel: Project → Settings → Environment Variables, add the same two, then redeploy.
+
+Security: students have no accounts and only their nickname and game progress are stored. Tables can be read but never written directly; every change goes through database functions that check the teacher's secret room key or the student's own player key. Rooms older than 2 days are deleted automatically.
 
 Never put the `service_role` key in a `NEXT_PUBLIC_` variable or in frontend code. `.env*` files are git-ignored.
+
+For automated tests only, `NEXT_PUBLIC_LIVE_DEMO=1` runs live mode against an in-memory test server (`/api/demo-live`) instead of Supabase. Do not set it in production.
 
 ## Original artwork
 
