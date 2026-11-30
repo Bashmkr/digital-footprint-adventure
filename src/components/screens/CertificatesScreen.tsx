@@ -3,6 +3,9 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CyberStar } from "@/components/game/CyberStar";
+import { Emblem } from "@/components/game/Emblem";
+import { Footprint } from "@/components/game/Footprint";
+import { WorldMarker } from "@/components/game/WorldMarker";
 import { Button } from "@/components/ui/Button";
 import { DIGI } from "@/lib/assets";
 import { longDate, readHistory, removePastRoom, renamePastPlayer, type PastPlayer, type PastRoom } from "@/lib/live/history";
@@ -11,6 +14,20 @@ import { formatRoomCode } from "@/lib/validation";
 import styles from "./CertificatesScreen.module.css";
 
 const PLACE = ["1st", "2nd", "3rd"];
+/** What the four worlds teach, shown as badges on every certificate. */
+const SKILLS = [
+  { kind: "footprint", label: "Digital footprints" },
+  { kind: "shield", label: "Privacy" },
+  { kind: "lock", label: "Strong passwords" },
+  { kind: "star", label: "Kind online" },
+] as const;
+/** A short trail of footprints for the corners: [left %, top %, rotation]. */
+const TRAIL: [number, number, number][] = [
+  [0, 0, 120],
+  [4.2, 3.2, 150],
+  [6, 8.4, 140],
+  [10.4, 11, 160],
+];
 /** Long names get smaller so the whole name fits on the line (measured in the heading font). */
 let ruler: CanvasRenderingContext2D | null = null;
 const nameSize = (name: string) => {
@@ -42,6 +59,10 @@ function Certificate({ p, place, date, teacher, onRename }: { p: PastPlayer; pla
     <article className={[styles.cert, podium ? styles[`cert${place + 1}`] : ""].join(" ")}>
       <div className={styles.certInner}>
         <img className={styles.logo} src="/assets/school/school-logo.png" alt="Riyadh Schools, Al Malqa" />
+        <p className={styles.badgeLine}>
+          <Emblem size={20} />
+          Cyber Safety Awareness
+        </p>
         <p className={styles.certKicker}>Digital Footprint Adventure</p>
         <h2 className={styles.certTitle}>{podium ? "Certificate of Achievement" : "Cyber Hero Certificate"}</h2>
         <p className={styles.certLine}>This certificate is proudly presented to</p>
@@ -65,12 +86,22 @@ function Certificate({ p, place, date, teacher, onRename }: { p: PastPlayer; pla
             <>for making safe and smart choices online</>
           )}
         </p>
-        <div className={styles.certStars} aria-label={`${p.stars} of 4 Cyber Stars`}>
-          {[0, 1, 2, 3].map((i) => (
-            <CyberStar key={i} size={46} state={i < p.stars ? "found" : "empty"} className={i < p.stars ? undefined : styles.starEmpty} />
-          ))}
+        <div className={styles.certScore}>
+          <span className={styles.certStars} aria-label={`${p.stars} of 4 Cyber Stars`}>
+            {[0, 1, 2, 3].map((i) => (
+              <CyberStar key={i} size={46} state={i < p.stars ? "found" : "empty"} className={i < p.stars ? undefined : styles.starEmpty} />
+            ))}
+          </span>
+          <span className={styles.certDetail}>{p.time ? `Finished all 4 worlds in ${p.time}` : `Collected ${p.stars} of 4 Cyber Stars`}</span>
         </div>
-        <p className={styles.certDetail}>{p.time ? `Finished all 4 worlds in ${p.time}` : `Collected ${p.stars} of 4 Cyber Stars`}</p>
+        <ul className={styles.skills} aria-label="What I learned">
+          {SKILLS.map((k) => (
+            <li key={k.kind}>
+              <WorldMarker kind={k.kind} size={28} />
+              {k.label}
+            </li>
+          ))}
+        </ul>
         <div className={styles.certFoot}>
           <span className={styles.sign}>
             <span className={styles.signDate}>{teacher}</span>
@@ -82,6 +113,20 @@ function Certificate({ p, place, date, teacher, onRename }: { p: PastPlayer; pla
           </span>
         </div>
       </div>
+      <span className={styles.trailTop} aria-hidden="true">
+        {TRAIL.map(([x, y, r], i) => (
+          <span key={i} style={{ left: `${x}cqw`, top: `${y}cqw`, transform: `rotate(${r}deg)` }}>
+            <Footprint size={24} flip={i % 2 === 1} />
+          </span>
+        ))}
+      </span>
+      <span className={styles.trailBottom} aria-hidden="true">
+        {TRAIL.map(([x, y, r], i) => (
+          <span key={i} style={{ right: `${x}cqw`, bottom: `${y}cqw`, transform: `rotate(${r + 180}deg)` }}>
+            <Footprint size={24} flip={i % 2 === 1} />
+          </span>
+        ))}
+      </span>
       {podium && (
         <span className={styles.medal} aria-hidden="true">
           {place + 1}
