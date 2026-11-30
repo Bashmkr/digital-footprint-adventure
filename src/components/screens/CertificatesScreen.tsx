@@ -1,0 +1,170 @@
+"use client";
+
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { CyberStar } from "@/components/game/CyberStar";
+import { Button } from "@/components/ui/Button";
+import { DIGI } from "@/lib/assets";
+import { longDate, readHistory, removePastRoom, renamePastPlayer, type PastPlayer, type PastRoom } from "@/lib/live/history";
+import { formatRoomCode } from "@/lib/validation";
+import styles from "./CertificatesScreen.module.css";
+
+const PLACE = ["1st", "2nd", "3rd"];
+
+/** One printable certificate (one A4 landscape page). */
+function Certificate({ p, place, date, onRename }: { p: PastPlayer; place: number | null; date: string; onRename: (name: string) => void }) {
+  const [name, setName] = useState(p.nickname);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setName(p.nickname);
+  }, [p.nickname]);
+  const podium = place !== null && place < 3;
+  return (
+    <article className={[styles.cert, podium ? styles[`cert${place + 1}`] : ""].join(" ")}>
+      <div className={styles.certInner}>
+        <img className={styles.logo} src="/assets/school/school-logo.png" alt="Riyadh Schools, Al Malqa" />
+        <p className={styles.certKicker}>Digital Footprint Adventure</p>
+        <h2 className={styles.certTitle}>{podium ? "Certificate of Achievement" : "Cyber Hero Certificate"}</h2>
+        <p className={styles.certLine}>This certificate is proudly presented to</p>
+        <input
+          className={styles.certName}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          onBlur={() => (name.trim() && name.trim() !== p.nickname ? onRename(name) : setName(p.nickname))}
+          onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+          maxLength={40}
+          aria-label="Student name on the certificate (tap to fix it)"
+          spellCheck={false}
+        />
+        <p className={styles.certFor}>
+          {podium ? (
+            <>
+              for finishing in <strong>{PLACE[place]} place</strong>
+            </>
+          ) : (
+            <>for making safe and smart choices online</>
+          )}
+        </p>
+        <div className={styles.certStars} aria-label={`${p.stars} of 4 Cyber Stars`}>
+          {[0, 1, 2, 3].map((i) => (
+            <CyberStar key={i} size={46} state={i < p.stars ? "found" : "empty"} className={i < p.stars ? undefined : styles.starEmpty} />
+          ))}
+        </div>
+        <p className={styles.certDetail}>{p.time ? `Finished all 4 worlds in ${p.time}` : `Collected ${p.stars} of 4 Cyber Stars`}</p>
+        <div className={styles.certFoot}>
+          <span className={styles.sign}>
+            <span className={styles.signLine} />
+            Teacher
+          </span>
+          <span className={styles.sign}>
+            <span className={styles.signDate}>{date}</span>
+            Date
+          </span>
+        </div>
+      </div>
+      {podium && (
+        <span className={styles.medal} aria-hidden="true">
+          {place + 1}
+        </span>
+      )}
+      <img className={styles.certDigi} src={DIGI.poses.excited.large} alt="" />
+    </article>
+  );
+}
+
+/**
+ * Teacher: print certificates for a finished room (top 3, or everyone),
+ * and reopen the winners of earlier rooms saved on this device.
+ */
+export function CertificatesScreen() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const [rooms, setRooms] = useState<PastRoom[] | null>(null);
+  const [who, setWho] = useState<"top" | "all">("top");
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setRooms(readHistory());
+  }, []);
+
+  if (rooms === null) return null;
+  const room = rooms.find((r) => r.id === params.get("room")) ?? rooms[0] ?? null;
+  const people = room ? (who === "top" ? room.players.slice(0, 3) : room.players) : [];
+  const select = (id: string) => router.replace(`/teacher/certificates?room=${encodeURIComponent(id)}`);
+  const forget = (id: string) => {
+    removePastRoom(id);
+    setRooms(readHistory());
+    if (room?.id === id) router.replace("/teacher/certificates");
+  };
+
+  return (
+    <main className={styles.page}>
+      <div className={styles.toolbar}>
+        <Button variant="secondary" icon="back" href="/teacher" sound="back">
+          Teacher
+        </Button>
+        <h1 className={styles.title}>Winners and certificates</h1>
+        {room && (
+          <>
+            <div className={styles.toggle} role="group" aria-label="Who gets a certificate">
+              <button type="button" aria-pressed={who === "top"} onClick={() => setWho("top")}>
+                Top 3
+              </button>
+              <button type="button" aria-pressed={who === "all"} onClick={() => setWho("all")}>
+                Everyone ({room.players.length})
+              </button>
+            </div>
+            <Button icon="verified" onClick={() => window.print()} disabled={people.length === 0}>
+              Print certificates
+            </Button>
+          </>
+        )}
+      </div>
+
+      {room && <p className={styles.hint}>Is a name spelled wrong? Tap the name on the certificate and type it again. It is saved on this device.</p>}
+
+      {rooms.length === 0 ? (
+        <section className={styles.empty}>
+          <p>No finished rooms yet. When you press End game, the winners are saved here on this device.</p>
+        </section>
+      ) : (
+        <div className={styles.layout}>
+          <nav className={styles.rooms} aria-label="Past rooms">
+            <h2 className={styles.roomsTitle}>Past rooms</h2>
+            <ul>
+              {rooms.map((r) => (
+                <li key={r.id} className={r.id === room?.id ? styles.roomOn : undefined}>
+                  <button type="button" className={styles.roomBtn} onClick={() => select(r.id)} aria-current={r.id === room?.id ? "true" : undefined}>
+                    <span className={styles.roomDate}>{longDate(r.date)}</span>
+                    <span className={styles.roomMeta}>
+                      Room {formatRoomCode(r.code)} · {r.players.length} students
+                    </span>
+                    <span className={styles.roomTop}>{r.players.slice(0, 3).map((p, i) => `${i + 1}. ${p.nickname}`).join("   ")}</span>
+                  </button>
+                  <button type="button" className={styles.forget} onClick={() => forget(r.id)} aria-label={`Remove room ${r.code} from this list`}>
+                    Remove
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <section className={styles.preview} aria-label="Certificates">
+            {people.length === 0 ? (
+              <p className={styles.empty}>No students in this room.</p>
+            ) : (
+              people.map((p, i) => (
+                <Certificate
+                  key={`${room?.id}-${i}`}
+                  p={p}
+                  place={i < 3 ? i : null}
+                  date={room ? longDate(room.date) : ""}
+                  onRename={(name) => room && setRooms(renamePastPlayer(room.id, i, name))}
+                />
+              ))
+            )}
+          </section>
+        </div>
+      )}
+    </main>
+  );
+}

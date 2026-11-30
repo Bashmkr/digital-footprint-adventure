@@ -13,6 +13,7 @@ import { Icon } from "@/components/ui/Icon";
 import { SoundToggle } from "@/components/ui/SoundToggle";
 import { WORLDS, getAvatar } from "@/lib/assets";
 import { LIVE_ENABLED, live, rankPlayers, type HostRoom, type LivePlayer } from "@/lib/live";
+import { readHistory, saveEndedRoom } from "@/lib/live/history";
 import { useLiveRoom } from "@/lib/live/useLiveRoom";
 import { MAP_ART } from "@/lib/mapArt";
 import { useSound } from "@/lib/sound";
@@ -96,6 +97,17 @@ export function TeacherScreen() {
   }, [playing]);
 
   const ranked = useMemo(() => rankPlayers(players), [players]);
+
+  // Keep the winners of every finished room on this device, for certificates later.
+  const [pastId, setPastId] = useState<string | null>(null);
+  const [pastCount, setPastCount] = useState(0);
+  useEffect(() => {
+    if (room?.status === "ended" && ranked.length > 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setPastId(saveEndedRoom(room, ranked).id);
+    }
+    setPastCount(readHistory().length);
+  }, [room, ranked]);
 
   const run = useCallback(async (task: () => Promise<void>) => {
     setBusy(true);
@@ -202,6 +214,11 @@ export function TeacherScreen() {
             <Button size="xl" icon="rocket" onClick={createRoom} disabled={busy || host !== null}>
               {busy || host ? "Making a room..." : "Create a room"}
             </Button>
+            {pastCount > 0 && (
+              <Button variant="secondary" icon="history" href="/teacher/certificates">
+                Past winners and certificates
+              </Button>
+            )}
           </section>
         </div>
       </AdventureFrame>
@@ -296,6 +313,11 @@ export function TeacherScreen() {
             <Board ranked={ranked} timeOf={timeOf} />
           </section>
           <div className={styles.endActions}>
+            {pastId && (
+              <Button size="lg" variant="secondary" icon="verified" href={`/teacher/certificates?room=${encodeURIComponent(pastId)}`}>
+                Print certificates
+              </Button>
+            )}
             <Button size="lg" icon="rocket" onClick={newRoom}>
               New room
             </Button>

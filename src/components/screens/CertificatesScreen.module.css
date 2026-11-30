@@ -1,0 +1,379 @@
+.page {
+  min-height: 100dvh;
+  padding: var(--space-5) clamp(16px, 3vw, 40px) var(--space-7);
+  background: var(--color-dark-teal);
+  color: var(--color-white);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.title {
+  flex: 1;
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(26px, 2vw + 14px, 36px);
+  font-weight: 600;
+}
+
+.toggle {
+  display: inline-flex;
+  border: var(--line);
+  border-color: var(--color-white);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.toggle button {
+  min-height: 52px;
+  padding: 0 18px;
+  border: none;
+  background: transparent;
+  color: var(--color-white);
+  font: inherit;
+  font-size: 20px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.toggle button[aria-pressed="true"] {
+  background: var(--color-warm-yellow);
+  color: var(--color-dark-teal);
+}
+
+.toggle button:focus-visible {
+  outline: var(--outline-width) solid var(--color-cyan);
+  outline-offset: -4px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-5);
+}
+
+.rooms {
+  position: sticky;
+  top: var(--space-4);
+  padding: var(--space-4);
+  border: var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-paper);
+  color: var(--text-primary);
+}
+
+.roomsTitle {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-heading);
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.rooms ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: 70dvh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.rooms li {
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+}
+
+.roomOn {
+  border-color: var(--color-dark-teal) !important;
+  background: var(--color-white);
+}
+
+.roomBtn {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 12px 4px;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.roomBtn:focus-visible,
+.forget:focus-visible {
+  outline: var(--outline-width) solid var(--color-purple);
+  outline-offset: 2px;
+}
+
+.roomDate {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.roomMeta,
+.roomTop {
+  font-size: 16px;
+  color: var(--color-deep-teal);
+}
+
+.roomTop {
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.forget {
+  margin: 0 0 6px 12px;
+  padding: 2px 0;
+  border: none;
+  background: none;
+  color: var(--color-deep-teal);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.empty {
+  max-width: 640px;
+  font-size: 20px;
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+/* ---------- certificate (A4 landscape) ---------- */
+.cert {
+  --place: var(--color-bright-green);
+  container-type: inline-size;
+  position: relative;
+  width: min(100%, 960px);
+  aspect-ratio: 297 / 210;
+  padding: 2.6cqw;
+  border-radius: 1.2cqw;
+  background: var(--color-white);
+  color: var(--color-dark-teal);
+  overflow: hidden;
+  box-shadow: 0 6px 0 rgb(0 0 0 / 0.25);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.cert1 { --place: var(--color-warm-yellow); }
+.cert2 { --place: #dfe7ea; }
+.cert3 { --place: #f2b98f; }
+
+.certInner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9cqw;
+  height: 100%;
+  padding: 1.6cqw 16cqw 1.6cqw;
+  border: 1.4cqw solid var(--place);
+  outline: 0.45cqw solid var(--color-dark-teal);
+  outline-offset: 0.6cqw;
+  border-radius: 0.8cqw;
+  text-align: center;
+}
+
+.certKicker {
+  margin: 0;
+  color: var(--color-deep-teal);
+  font-size: 1.9cqw;
+  font-weight: 800;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+}
+
+.certTitle {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 5.2cqw;
+  font-weight: 600;
+  line-height: 1.05;
+}
+
+.certLine,
+.certFor,
+.certDetail {
+  margin: 0;
+  font-size: 2.3cqw;
+}
+
+.logo {
+  display: block;
+  width: auto;
+  height: 6.4cqw;
+  margin-bottom: 0.4cqw;
+}
+
+.hint {
+  margin: 0 0 var(--space-4);
+  font-size: 20px;
+}
+
+.certName {
+  width: 80%;
+  margin: 0.4cqw 0;
+  padding: 0 3cqw 0.6cqw;
+  border: none;
+  border-bottom: 0.35cqw solid var(--color-dark-teal);
+  border-radius: 0;
+  background: transparent;
+  text-align: center;
+  color: var(--color-purple);
+  font-family: var(--font-heading);
+  font-size: 7.4cqw;
+  font-weight: 600;
+  line-height: 1.05;
+}
+
+.certName:hover,
+.certName:focus {
+  outline: 0.3cqw dashed var(--color-cyan);
+  outline-offset: 0.4cqw;
+}
+
+.certFor strong {
+  font-weight: 800;
+}
+
+.certStars {
+  display: flex;
+  gap: 1.2cqw;
+}
+
+.certStars svg {
+  width: 4.6cqw;
+  height: 4.6cqw;
+}
+
+/* Empty stars are drawn for dark backgrounds: show them on white. */
+.starEmpty polygon {
+  fill: #eef4f5;
+  stroke: var(--color-dark-teal);
+}
+
+.certDetail {
+  color: var(--color-deep-teal);
+  font-weight: 700;
+}
+
+.certFoot {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 1.4cqw;
+}
+
+.sign {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5cqw;
+  width: 26cqw;
+  font-size: 1.8cqw;
+  font-weight: 700;
+}
+
+.signLine,
+.signDate {
+  display: block;
+  width: 100%;
+  min-height: 3cqw;
+  border-bottom: 0.25cqw solid var(--color-dark-teal);
+  font-size: 2.1cqw;
+  font-weight: 700;
+  line-height: 3cqw;
+}
+
+.medal {
+  position: absolute;
+  top: 5.4cqw;
+  right: 6cqw;
+  display: grid;
+  place-items: center;
+  width: 11cqw;
+  height: 11cqw;
+  border: 0.6cqw solid var(--color-dark-teal);
+  border-radius: 50%;
+  background: var(--place);
+  font-family: var(--font-heading);
+  font-size: 6.4cqw;
+  font-weight: 600;
+}
+
+.certDigi {
+  position: absolute;
+  bottom: 4.2cqw;
+  left: 5cqw;
+  width: 13cqw;
+  height: auto;
+}
+
+@media (max-width: 899px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .rooms {
+    position: static;
+  }
+}
+
+/* ---------- printing: certificates only, one per page ---------- */
+@page {
+  size: A4 landscape;
+  margin: 0;
+}
+
+@media print {
+  .page {
+    min-height: 0;
+    padding: 0;
+    background: none;
+  }
+  .toolbar,
+  .hint,
+  .rooms {
+    display: none !important;
+  }
+  .layout {
+    display: block;
+  }
+  .preview {
+    display: block;
+  }
+  .cert {
+    width: 297mm;
+    height: 210mm;
+    aspect-ratio: auto;
+    border-radius: 0;
+    box-shadow: none;
+    break-after: page;
+    page-break-after: always;
+  }
+  .certName {
+    outline: none !important;
+  }
+  .cert:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+}

@@ -1,3 +1,9 @@
+# What changed: winner certificates (30 Nov 2026)
+
+- **Print certificates:** after **End game**, the winners screen has a **Print certificates** button. It opens ready-to-print A4 certificates (one per page) for the top 3, with the Riyadh Schools Al Malqa logo, the student's name, 1st/2nd/3rd place, their stars and time, the date, Digi, and a line for the teacher's signature. **Everyone** prints a Cyber Hero certificate for the whole class.
+- **Fix a name:** tap the name on a certificate and type it correctly before printing. The fix is saved on this device.
+- **Past rooms:** every finished room is saved on the teacher's device, so its winners can be reopened later from **Teacher → Past winners and certificates** (even after the room is deleted from the server).
+
 # What changed: live class mode, like Kahoot (29 Nov 2026)
 
 Teachers can now run the game live with their class: create a room, students join at the same time with the code, and the teacher sees who finished, who is still playing and who was fastest. Without Supabase settings the game works exactly as before (students start on their own).

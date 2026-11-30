@@ -207,6 +207,8 @@ Security: students have no accounts and only their nickname and game progress ar
 
 Never put the `service_role` key in a `NEXT_PUBLIC_` variable or in frontend code. `.env*` files are git-ignored.
 
+Winner certificates: after **End game**, **Print certificates** opens `/teacher/certificates` (A4 landscape, one per page). Finished rooms are kept in the teacher's browser (`dfa.history`), and names can be corrected there before printing. The school logo is `public/assets/school/school-logo.png` (original in project files `School Logo/`).
+
 For automated tests only, `NEXT_PUBLIC_LIVE_DEMO=1` runs live mode against an in-memory test server (`/api/demo-live`) instead of Supabase. Do not set it in production.
 
 ## Original artwork
