@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { toPng } from "html-to-image";
+import { useEffect, useRef, useState } from "react";
 import { CyberStar } from "@/components/game/CyberStar";
 import { Footprint } from "@/components/game/Footprint";
 import { WorldMarker } from "@/components/game/WorldMarker";
@@ -47,7 +48,7 @@ const TEACHER_KEY = "dfa.teacherName";
 const DEFAULT_TEACHER = "Ms. Bashayer";
 
 /** One printable certificate (one A4 landscape page). */
-function Certificate({ p, place, date, teacher, onRename }: { p: PastPlayer; place: number | null; date: string; teacher: string; onRename: (name: string) => void }) {
+function Certificate({ p, place, date, teacher, onRename, certRef }: { p: PastPlayer; place: number | null; date: string; teacher: string; onRename: (name: string) => void; certRef: (el: HTMLElement | null) => void }) {
   const [name, setName] = useState(p.nickname);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -55,7 +56,7 @@ function Certificate({ p, place, date, teacher, onRename }: { p: PastPlayer; pla
   }, [p.nickname]);
   const podium = place !== null && place < 3;
   return (
-    <article className={[styles.cert, podium ? styles[`cert${place + 1}`] : ""].join(" ")}>
+    <article ref={certRef} className={[styles.cert, podium ? styles[`cert${place + 1}`] : ""].join(" ")}>
       <div className={styles.certInner}>
         <img className={styles.logo} src="/assets/school/school-logo.png" alt="Riyadh Schools, Al Malqa" />
         <p className={styles.certKicker}>Digital Footprint Adventure</p>
@@ -146,19 +147,45 @@ export function CertificatesScreen() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setTeacher(store.get(TEACHER_KEY) ?? DEFAULT_TEACHER);
   }, []);
-  // Print one certificate: hide the others while the print dialog is open.
-  const [only, setOnly] = useState<number | null>(null);
-  useEffect(() => {
-    if (only === null) return;
-    const done = () => setOnly(null);
-    window.addEventListener("afterprint", done);
-    const t = setTimeout(() => window.print(), 50);
-    return () => {
-      clearTimeout(t);
-      window.removeEventListener("afterprint", done);
-    };
-  }, [only]);
-  const printOne = (i: number) => setOnly(i);
+  // Save certificates as PNG pictures (A4 landscape at print quality).
+  const certs = useRef<(HTMLElement | null)[]>([]);
+  const [saving, setSaving] = useState<number | "all" | null>(null);
+  const [saveError, setSaveError] = useState(false);
+  const savePng = async (i: number, p: PastPlayer) => {
+    const el = certs.current[i];
+    if (!el) return;
+    await document.fonts.ready;
+    const url = await toPng(el, {
+      pixelRatio: 3508 / el.offsetWidth,
+      backgroundColor: "#ffffff",
+      style: { borderRadius: "0", boxShadow: "none", margin: "0" },
+    });
+    const a = document.createElement("a");
+    const who = p.nickname.replace(/[^\p{L}\p{N} _-]+/gu, "").trim().replace(/\s+/g, "-") || "student";
+    a.href = url;
+    a.download = `certificate-${i < 3 ? `${i + 1}-` : ""}${who}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  };
+  const download = async (which: number | "all", list: PastPlayer[]) => {
+    setSaving(which);
+    setSaveError(false);
+    try {
+      if (which === "all") {
+        for (let i = 0; i < list.length; i++) {
+          await savePng(i, list[i]);
+          await new Promise((r) => setTimeout(r, 400));
+        }
+      } else {
+        await savePng(which, list[which]);
+      }
+    } catch {
+      setSaveError(true);
+    } finally {
+      setSaving(null);
+    }
+  };
   const changeTeacher = (v: string) => {
     setTeacher(v);
     store.set(TEACHER_KEY, v);
@@ -180,7 +207,7 @@ export function CertificatesScreen() {
   };
 
   return (
-    <main className={[styles.page, only !== null ? styles.single : ""].join(" ")}>
+    <main className={styles.page}>
       <div className={styles.toolbar}>
         <Button variant="secondary" icon="back" href="/teacher" sound="back">
           Teacher
@@ -196,8 +223,8 @@ export function CertificatesScreen() {
                 Everyone ({room.players.length})
               </button>
             </div>
-            <Button icon="verified" onClick={() => window.print()} disabled={people.length === 0}>
-              Print all
+            <Button icon="photo" onClick={() => download("all", people)} disabled={people.length === 0 || saving !== null}>
+              {saving === "all" ? "Saving..." : people.length > 1 ? `Download all (${people.length})` : "Download"}
             </Button>
           </>
         )}
@@ -208,6 +235,11 @@ export function CertificatesScreen() {
           Teacher name on the certificates
           <input value={teacher} onChange={(e) => changeTeacher(e.target.value)} maxLength={40} spellCheck={false} />
         </label>
+      )}
+      {saveError && (
+        <p className={styles.hint} role="alert">
+          The picture could not be saved. Please try again.
+        </p>
       )}
       {room && <p className={styles.hint}>Is a name spelled wrong? Tap the name on the certificate and type it again. It is saved on this device.</p>}
 
@@ -241,16 +273,19 @@ export function CertificatesScreen() {
               <p className={styles.empty}>No students in this room.</p>
             ) : (
               people.map((p, i) => (
-                <div key={`${room?.id}-${i}`} className={[styles.certWrap, only === i ? styles.chosen : ""].join(" ")}>
+                <div key={`${room?.id}-${i}`} className={styles.certWrap}>
                   <Certificate
                     p={p}
                     place={i < 3 ? i : null}
                     date={room ? longDate(room.date) : ""}
                     teacher={teacher}
                     onRename={(name) => room && setRooms(renamePastPlayer(room.id, i, name))}
+                    certRef={(el) => {
+                      certs.current[i] = el;
+                    }}
                   />
-                  <Button variant="secondary" icon="verified" onClick={() => printOne(i)} className={styles.printOne}>
-                    Print this certificate
+                  <Button variant="secondary" icon="photo" onClick={() => download(i, people)} disabled={saving !== null} className={styles.printOne}>
+                    {saving === i ? "Saving..." : "Download PNG"}
                   </Button>
                 </div>
               ))
