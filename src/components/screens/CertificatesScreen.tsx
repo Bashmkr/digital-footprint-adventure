@@ -61,7 +61,7 @@ function Certificate({ p, place, date, teacher, onRename }: { p: PastPlayer; pla
         <img className={styles.logo} src="/assets/school/school-logo.png" alt="Riyadh Schools, Al Malqa" />
         <p className={styles.badgeLine}>
           <Emblem size={20} />
-          Cyber Safety Awareness
+          Digital Footprint Awareness
         </p>
         <p className={styles.certKicker}>Digital Footprint Adventure</p>
         <h2 className={styles.certTitle}>{podium ? "Certificate of Achievement" : "Cyber Hero Certificate"}</h2>
