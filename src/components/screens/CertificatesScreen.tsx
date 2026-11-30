@@ -11,6 +11,22 @@ import { formatRoomCode } from "@/lib/validation";
 import styles from "./CertificatesScreen.module.css";
 
 const PLACE = ["1st", "2nd", "3rd"];
+/** Long names get smaller so the whole name fits on the line (measured in the heading font). */
+let ruler: CanvasRenderingContext2D | null = null;
+const nameSize = (name: string) => {
+  const text = name.trim() || "M";
+  let em = text.length * 0.6;
+  try {
+    ruler ??= document.createElement("canvas").getContext("2d");
+    if (ruler) {
+      ruler.font = `600 100px ${getComputedStyle(document.documentElement).getPropertyValue("--font-heading") || "sans-serif"}`;
+      em = ruler.measureText(text).width / 100;
+    }
+  } catch {
+    // keep the estimate
+  }
+  return `${Math.min(7.4, 56 / em).toFixed(2)}cqw`;
+};
 const TEACHER_KEY = "dfa.teacherName";
 const DEFAULT_TEACHER = "Ms. Bashayer";
 
@@ -31,6 +47,7 @@ function Certificate({ p, place, date, teacher, onRename }: { p: PastPlayer; pla
         <p className={styles.certLine}>This certificate is proudly presented to</p>
         <input
           className={styles.certName}
+          style={{ fontSize: nameSize(name) }}
           value={name}
           onChange={(e) => setName(e.target.value)}
           onBlur={() => (name.trim() && name.trim() !== p.nickname ? onRename(name) : setName(p.nickname))}

@@ -257,9 +257,10 @@
 }
 
 .certName {
-  width: 80%;
+  width: 100%;
+  min-height: 9cqw;
   margin: 0.4cqw 0;
-  padding: 0 3cqw 0.6cqw;
+  padding: 0 1cqw 0.6cqw;
   border: none;
   border-bottom: 0.35cqw solid var(--color-dark-teal);
   border-radius: 0;
