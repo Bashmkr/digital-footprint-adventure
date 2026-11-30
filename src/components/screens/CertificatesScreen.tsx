@@ -146,6 +146,19 @@ export function CertificatesScreen() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setTeacher(store.get(TEACHER_KEY) ?? DEFAULT_TEACHER);
   }, []);
+  // Print one certificate: hide the others while the print dialog is open.
+  const [only, setOnly] = useState<number | null>(null);
+  useEffect(() => {
+    if (only === null) return;
+    const done = () => setOnly(null);
+    window.addEventListener("afterprint", done);
+    const t = setTimeout(() => window.print(), 50);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("afterprint", done);
+    };
+  }, [only]);
+  const printOne = (i: number) => setOnly(i);
   const changeTeacher = (v: string) => {
     setTeacher(v);
     store.set(TEACHER_KEY, v);
@@ -167,7 +180,7 @@ export function CertificatesScreen() {
   };
 
   return (
-    <main className={styles.page}>
+    <main className={[styles.page, only !== null ? styles.single : ""].join(" ")}>
       <div className={styles.toolbar}>
         <Button variant="secondary" icon="back" href="/teacher" sound="back">
           Teacher
@@ -184,7 +197,7 @@ export function CertificatesScreen() {
               </button>
             </div>
             <Button icon="verified" onClick={() => window.print()} disabled={people.length === 0}>
-              Print certificates
+              Print all
             </Button>
           </>
         )}
@@ -228,14 +241,18 @@ export function CertificatesScreen() {
               <p className={styles.empty}>No students in this room.</p>
             ) : (
               people.map((p, i) => (
-                <Certificate
-                  key={`${room?.id}-${i}`}
-                  p={p}
-                  place={i < 3 ? i : null}
-                  date={room ? longDate(room.date) : ""}
-                  teacher={teacher}
-                  onRename={(name) => room && setRooms(renamePastPlayer(room.id, i, name))}
-                />
+                <div key={`${room?.id}-${i}`} className={[styles.certWrap, only === i ? styles.chosen : ""].join(" ")}>
+                  <Certificate
+                    p={p}
+                    place={i < 3 ? i : null}
+                    date={room ? longDate(room.date) : ""}
+                    teacher={teacher}
+                    onRename={(name) => room && setRooms(renamePastPlayer(room.id, i, name))}
+                  />
+                  <Button variant="secondary" icon="verified" onClick={() => printOne(i)} className={styles.printOne}>
+                    Print this certificate
+                  </Button>
+                </div>
               ))
             )}
           </section>

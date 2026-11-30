@@ -157,6 +157,14 @@
   gap: var(--space-5);
 }
 
+.certWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+}
+
 /* ---------- certificate (A4 landscape) ---------- */
 .cert {
   --place: var(--color-bright-green);
@@ -480,14 +488,24 @@
     aspect-ratio: auto;
     border-radius: 0;
     box-shadow: none;
-    break-after: page;
-    page-break-after: always;
   }
   .certName {
     outline: none !important;
   }
-  .cert:last-child {
+  .printOne {
+    display: none !important;
+  }
+  .certWrap {
+    display: block;
+    break-after: page;
+    page-break-after: always;
+  }
+  .certWrap:last-child,
+  .single .certWrap.chosen {
     break-after: auto;
     page-break-after: auto;
+  }
+  .single .certWrap:not(.chosen) {
+    display: none;
   }
 }
