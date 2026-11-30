@@ -211,6 +211,10 @@ Winner certificates: after **End game**, **Print certificates** opens `/teacher/
 
 For automated tests only, `NEXT_PUBLIC_LIVE_DEMO=1` runs live mode against an in-memory test server (`/api/demo-live`) instead of Supabase. Do not set it in production.
 
+## Teacher password
+
+The teacher pages (`/teacher` and `/teacher/certificates`) are locked. Set `TEACHER_PASSWORD` in Vercel → Settings → Environment Variables (server-only: no `NEXT_PUBLIC_`), then redeploy. Students who open `/teacher` see a "Teachers only" page. The **Teacher** button on the home screen appears only on a device where the teacher has signed in. The check runs on the server (`src/proxy.ts`, `src/lib/teacherAuth.ts`); the browser keeps a signed httpOnly cookie for 30 days. Changing the password signs every device out. Without `TEACHER_PASSWORD`, nobody can open the teacher pages.
+
 ## Original artwork
 
 The original uploads (in the project files `Digi Squirrel/`, `Leo Robot/`, `Students Charcters/` and `World Background/` folders) are never edited. `public/assets/MANIFEST.md` maps each processed file to its original.

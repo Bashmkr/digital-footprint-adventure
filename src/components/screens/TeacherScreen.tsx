@@ -146,6 +146,11 @@ export function TeacherScreen() {
 
   const remove = (p: LivePlayer) => run(async () => (host ? live()?.removePlayer(host, p.id) : undefined));
 
+  const signOut = async () => {
+    await fetch("/api/teacher-login", { method: "DELETE" }).catch(() => undefined);
+    window.location.assign("/");
+  };
+
   const header = (
     <GameHeader
       start={
@@ -159,6 +164,9 @@ export function TeacherScreen() {
             <Icon name="school" size={26} />
             Teacher
           </span>
+          <Button variant="secondary" icon="lockOpen" onClick={signOut} sound="back">
+            Sign out
+          </Button>
           <SoundToggle />
         </>
       }

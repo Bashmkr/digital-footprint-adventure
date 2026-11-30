@@ -1,3 +1,9 @@
+# What changed: teacher password (30 Nov 2026)
+
+- **Teachers only:** the teacher room and the certificates page now need a password. Students who type `/teacher` see a "Teachers only" page and cannot go further.
+- **Hidden button:** the **Teacher** button on the home screen shows only on the teacher's device after signing in. **Sign out** is on the teacher page.
+- **Set it up once:** add `TEACHER_PASSWORD` in Vercel → Settings → Environment Variables, then redeploy.
+
 # What changed: Digi Badge logo (30 Nov 2026)
 
 - The game's logo is now the **Digi Badge** (Digi on teal, a yellow ring and a trail of footprints). It shows in the header of every screen and as the browser tab and home-screen icon. Logo files for other uses are in project files `logo-final/`.

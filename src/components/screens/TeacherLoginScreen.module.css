@@ -1,0 +1,77 @@
+.page {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: var(--space-5) 16px;
+  background: var(--color-dark-teal);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  width: min(100%, 520px);
+  padding: var(--space-6) var(--space-5);
+  border: var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-paper);
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 36px;
+  font-weight: 600;
+}
+
+.text {
+  margin: 0;
+  font-size: 20px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  font-size: 20px;
+  font-weight: 800;
+  text-align: left;
+}
+
+.field input {
+  min-height: 56px;
+  padding: 0 16px;
+  border: var(--line);
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.field input:focus-visible {
+  outline: var(--outline-width) solid var(--color-cyan);
+  outline-offset: 2px;
+}
+
+.error {
+  margin: 0;
+  color: #b3261e;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}

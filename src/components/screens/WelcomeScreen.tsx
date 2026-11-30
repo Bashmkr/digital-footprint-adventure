@@ -10,6 +10,7 @@ import { Wordmark } from "@/components/layout/Wordmark";
 import { WorldStrip } from "@/components/layout/WorldStrip";
 import { Button } from "@/components/ui/Button";
 import { LIVE_ENABLED } from "@/lib/live";
+import { TEACHER_FLAG } from "@/lib/teacherAuth";
 import { SoundToggle } from "@/components/ui/SoundToggle";
 import { DIGI_LINES, type DigiLineId } from "@/lib/digiLines";
 import { useSound } from "@/lib/sound";
@@ -24,6 +25,12 @@ export function WelcomeScreen() {
   const [line, setLine] = useState<DigiLineId>("welcome");
   const [hintKey, setHintKey] = useState(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // The Teacher button shows only on a device where the teacher has signed in.
+  const [isTeacher, setIsTeacher] = useState(false);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setIsTeacher(document.cookie.split("; ").includes(`${TEACHER_FLAG}=1`));
+  }, []);
 
   useEffect(() => () => {
     if (timer.current) clearTimeout(timer.current);
@@ -46,7 +53,7 @@ export function WelcomeScreen() {
         <GameHeader
           end={
             <>
-              {LIVE_ENABLED && (
+              {LIVE_ENABLED && isTeacher && (
                 <Button variant="secondary" icon="school" href="/teacher">
                   Teacher
                 </Button>
