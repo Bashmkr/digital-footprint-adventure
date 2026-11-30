@@ -6,13 +6,16 @@ import { CyberStar } from "@/components/game/CyberStar";
 import { Button } from "@/components/ui/Button";
 import { DIGI } from "@/lib/assets";
 import { longDate, readHistory, removePastRoom, renamePastPlayer, type PastPlayer, type PastRoom } from "@/lib/live/history";
+import { store } from "@/lib/storage";
 import { formatRoomCode } from "@/lib/validation";
 import styles from "./CertificatesScreen.module.css";
 
 const PLACE = ["1st", "2nd", "3rd"];
+const TEACHER_KEY = "dfa.teacherName";
+const DEFAULT_TEACHER = "Ms. Bashayer";
 
 /** One printable certificate (one A4 landscape page). */
-function Certificate({ p, place, date, onRename }: { p: PastPlayer; place: number | null; date: string; onRename: (name: string) => void }) {
+function Certificate({ p, place, date, teacher, onRename }: { p: PastPlayer; place: number | null; date: string; teacher: string; onRename: (name: string) => void }) {
   const [name, setName] = useState(p.nickname);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -53,7 +56,7 @@ function Certificate({ p, place, date, onRename }: { p: PastPlayer; place: numbe
         <p className={styles.certDetail}>{p.time ? `Finished all 4 worlds in ${p.time}` : `Collected ${p.stars} of 4 Cyber Stars`}</p>
         <div className={styles.certFoot}>
           <span className={styles.sign}>
-            <span className={styles.signLine} />
+            <span className={styles.signDate}>{teacher}</span>
             Teacher
           </span>
           <span className={styles.sign}>
@@ -81,6 +84,15 @@ export function CertificatesScreen() {
   const params = useSearchParams();
   const [rooms, setRooms] = useState<PastRoom[] | null>(null);
   const [who, setWho] = useState<"top" | "all">("top");
+  const [teacher, setTeacher] = useState(DEFAULT_TEACHER);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setTeacher(store.get(TEACHER_KEY) ?? DEFAULT_TEACHER);
+  }, []);
+  const changeTeacher = (v: string) => {
+    setTeacher(v);
+    store.set(TEACHER_KEY, v);
+  };
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -121,6 +133,12 @@ export function CertificatesScreen() {
         )}
       </div>
 
+      {room && (
+        <label className={styles.teacherField}>
+          Teacher name on the certificates
+          <input value={teacher} onChange={(e) => changeTeacher(e.target.value)} maxLength={40} spellCheck={false} />
+        </label>
+      )}
       {room && <p className={styles.hint}>Is a name spelled wrong? Tap the name on the certificate and type it again. It is saved on this device.</p>}
 
       {rooms.length === 0 ? (
@@ -158,6 +176,7 @@ export function CertificatesScreen() {
                   p={p}
                   place={i < 3 ? i : null}
                   date={room ? longDate(room.date) : ""}
+                  teacher={teacher}
                   onRename={(name) => room && setRooms(renamePastPlayer(room.id, i, name))}
                 />
               ))

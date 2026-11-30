@@ -224,6 +224,33 @@
   margin-bottom: 0.4cqw;
 }
 
+.teacherField {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.teacherField input {
+  min-height: 48px;
+  width: min(100%, 320px);
+  padding: 0 14px;
+  border: var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-paper);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 20px;
+}
+
+.teacherField input:focus-visible {
+  outline: var(--outline-width) solid var(--color-cyan);
+  outline-offset: 2px;
+}
+
 .hint {
   margin: 0 0 var(--space-4);
   font-size: 20px;
@@ -350,6 +377,7 @@
     background: none;
   }
   .toolbar,
+  .teacherField,
   .hint,
   .rooms {
     display: none !important;
