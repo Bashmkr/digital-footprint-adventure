@@ -3,7 +3,6 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CyberStar } from "@/components/game/CyberStar";
-import { Emblem } from "@/components/game/Emblem";
 import { Footprint } from "@/components/game/Footprint";
 import { WorldMarker } from "@/components/game/WorldMarker";
 import { Button } from "@/components/ui/Button";
@@ -59,10 +58,6 @@ function Certificate({ p, place, date, teacher, onRename }: { p: PastPlayer; pla
     <article className={[styles.cert, podium ? styles[`cert${place + 1}`] : ""].join(" ")}>
       <div className={styles.certInner}>
         <img className={styles.logo} src="/assets/school/school-logo.png" alt="Riyadh Schools, Al Malqa" />
-        <p className={styles.badgeLine}>
-          <Emblem size={20} />
-          Digital Footprint Awareness
-        </p>
         <p className={styles.certKicker}>Digital Footprint Adventure</p>
         <h2 className={styles.certTitle}>{podium ? "Certificate of Achievement" : "Cyber Hero Certificate"}</h2>
         <p className={styles.certLine}>This certificate is proudly presented to</p>
