@@ -1,4 +1,4 @@
-import { Emblem } from "@/components/game/Emblem";
+import { DigiBadge } from "@/components/game/DigiBadge";
 import { Wordmark } from "./Wordmark";
 import styles from "./GameHeader.module.css";
 
@@ -21,7 +21,7 @@ export function GameHeader({ start, end, overlay = false, middle }: GameHeaderPr
         {start}
         {middle ?? (
           <>
-            <Emblem size={40} />
+            <DigiBadge size={48} />
             <span className={styles.wordmark}>
               <Wordmark size="sm" as="p" />
             </span>

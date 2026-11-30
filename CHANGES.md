@@ -1,3 +1,7 @@
+# What changed: Digi Badge logo (30 Nov 2026)
+
+- The game's logo is now the **Digi Badge** (Digi on teal, a yellow ring and a trail of footprints). It shows in the header of every screen and as the browser tab and home-screen icon. Logo files for other uses are in project files `logo-final/`.
+
 # What changed: winner certificates (30 Nov 2026)
 
 - **Print certificates:** after **End game**, the winners screen has a **Print certificates** button. It opens ready-to-print A4 certificates (one per page) for the top 3, with the Riyadh Schools Al Malqa logo, the student's name, 1st/2nd/3rd place, their stars and time, the date, Digi, and a line for the teacher's signature. **Everyone** prints a Cyber Hero certificate for the whole class.
